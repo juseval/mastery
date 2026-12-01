@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BD1 Mastery</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap">
+
+<style>
+/* Layout: inicio = terminal + catálogo de módulos; módulo = mazo de diapositivas que se desliza en horizontal, con animación de entrada por diapositiva.
+   Estilo Dark Mode OLED: negro puro, texto gris claro, acentos neón con brillo solo en los acentos. Un solo tema oscuro, por diseño. */
+:root{
+  --bg:#000000; --surface:#121212; --surface-2:#0A0E27; --line:#1F2937; --line-hover:#374151;
+  --fg:#D1D5DB; --heading:#FFFFFF; --muted:#9CA3AF; --faint:#8B93A1;
+  --accent:#39FF14; --accent-ink:#000000; --accent-soft:rgba(57,255,20,.07);
+  --glow:0 0 30px rgba(57,255,20,.3); --glow-text:0 0 30px rgba(57,255,20,.5);
+  --ok:#39FF14; --ok-soft:rgba(57,255,20,.07);
+  --bad:#FF5C7A; --bad-soft:rgba(255,92,122,.09);
+  --info:#2E90FF; --info-line:#0080FF; --info-soft:rgba(0,128,255,.10);
+  --violet:#D05CFF; --violet-line:#BF00FF; --violet-soft:rgba(191,0,255,.10);
+  --gold:#FFD700; --gold-soft:rgba(255,215,0,.08);
+  --term:#0B0B0D; --term-bar:#16161A;
+  --kw:#39FF14; --str:#FFD700; --cm:#8B93A1; --num:#2E90FF; --fn:#D05CFF;
+  --font-display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:15.5px/1.65 var(--font-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--font-display);color:var(--heading);font-weight:700;text-wrap:balance;line-height:1.15;margin:0}
+:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:var(--font-mono)}
+
+/* ---------- barra superior ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--heading);font-weight:800;font-size:17px;white-space:nowrap;letter-spacing:-.01em}
+.brand svg{width:26px;height:26px;flex:0 0 26px;filter:drop-shadow(0 0 8px rgba(57,255,20,.45))}
+.brand b{color:var(--accent);text-shadow:var(--glow-text)}
+.mnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+.mnav::-webkit-scrollbar{display:none}
+.mnav a{font:600 12px/1 var(--font-mono);color:var(--muted);text-decoration:none;padding:9px 10px;border-radius:7px;white-space:nowrap;transition:color .15s,background .15s}
+.mnav a:hover{color:var(--heading);background:var(--surface)}
+.mnav a.on{color:var(--accent-ink);background:var(--accent);box-shadow:var(--glow)}
+
+/* ---------- vistas ---------- */
+.view{animation:viewIn .45s var(--ease) both}
+@keyframes viewIn{from{opacity:.0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- inicio ---------- */
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));z-index:-1;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 80% at 30% 40%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 80% at 30% 40%,#000 20%,transparent 75%);opacity:.55;
+  animation:gridMove 30s linear infinite}
+.hero::after{content:"";position:absolute;width:420px;height:420px;left:-80px;top:-120px;z-index:-1;border-radius:50%;
+  background:radial-gradient(circle,rgba(57,255,20,.16),transparent 65%);filter:blur(10px);animation:pulse 7s ease-in-out infinite}
+@keyframes gridMove{to{background-position:44px 44px}}
+@keyframes pulse{50%{transform:translate(30px,20px) scale(1.12);opacity:.7}}
+.hero-in{padding-block:52px 34px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 11px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.35}}
+.hero h1{font-size:clamp(36px,6vw,66px);font-weight:800;letter-spacing:-.035em;margin-top:16px;line-height:1.03}
+.hero h1 span{color:var(--accent);text-shadow:var(--glow-text)}
+.hero p{color:var(--muted);max-width:58ch;margin:18px 0 0;font-size:16.5px}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:24px}
+.stat b{display:block;font:800 26px/1 var(--font-display);color:var(--heading)}
+.stat span{font:12px var(--font-mono);color:var(--muted)}
+.stat:nth-child(1) b{color:var(--accent);text-shadow:var(--glow-text)} .stat:nth-child(2) b{color:var(--info)} .stat:nth-child(3) b{color:var(--gold)} .stat:nth-child(4) b{color:var(--violet)}
+
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 0 16px}
+.sec-title h2{font-size:22px}
+.sec-title span{font:12px var(--font-mono);color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:16px;padding-bottom:30px}
+.tcard{--c:var(--accent);position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  transition:border-color .2s,transform .25s var(--ease),box-shadow .25s;animation:cardIn .5s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes cardIn{from{opacity:.0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tcard::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--c);opacity:.0;transition:opacity .25s;box-shadow:0 0 14px var(--c)}
+.tcard:hover{border-color:var(--line-hover);transform:translateY(-3px)}
+.tcard:hover::before{opacity:1}
+.tcard:nth-child(4n+2){--c:var(--info-line)} .tcard:nth-child(4n+3){--c:var(--gold)} .tcard:nth-child(4n+4){--c:var(--violet-line)}
+.tcard .th{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);font:600 12px var(--font-mono)}
+.tcard .th .pk{color:var(--c)}
+.tcard .th .w{color:var(--muted);font-weight:400}
+.tcard .tb{padding:16px 16px 6px;flex:1;display:flex;flex-direction:column}
+.tcard .num{font:800 40px/1 var(--font-display);color:transparent;-webkit-text-stroke:1px var(--line-hover);position:absolute;right:14px;top:46px;transition:-webkit-text-stroke-color .25s}
+.tcard:hover .num{-webkit-text-stroke-color:var(--c)}
+.tcard h3{font-size:18.5px;font-weight:700;padding-right:52px}
+.tcard p{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.tcard .rows{margin:14px 0 0;font:12px/2 var(--font-mono);border-top:1px solid var(--line);margin-top:auto;padding-top:4px}
+.tcard .rows div{display:flex;justify-content:space-between;gap:10px}
+.tcard .rows span:first-child{color:var(--faint)}
+.st-ok{color:var(--ok)} .st-mid{color:var(--gold)} .st-none{color:var(--faint)}
+.mbar{height:3px;border-radius:3px;background:var(--surface);margin:10px 0 12px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--c);box-shadow:0 0 10px var(--c)}
+
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;padding-bottom:56px}
+.howto div{border:1px solid var(--line);border-radius:12px;padding:16px;transition:border-color .2s}
+.howto div:hover{border-color:var(--line-hover)}
+.howto .k{font:700 11px var(--font-mono);letter-spacing:.12em;color:var(--accent)}
+.howto b{display:block;color:var(--heading);font-size:15px;margin:6px 0 4px}
+.howto span{color:var(--muted);font-size:13.5px}
+kbd{font:600 11px var(--font-mono);border:1px solid var(--line-hover);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--heading)}
+
+/* ---------- terminal (código) ---------- */
+.term{background:var(--term);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.6);min-width:0}
+.term-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--term-bar);border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:7px;flex:0 0 auto}
+.dots i{width:11px;height:11px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#FF5F57} .dots i:nth-child(2){background:#FEBC2E} .dots i:nth-child(3){background:#28C840}
+.term-title{font:600 12px var(--font-mono);color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px}
+.copy{font:600 11px var(--font-mono);color:var(--muted);background:transparent;border:1px solid var(--line-hover);border-radius:6px;padding:3px 9px;transition:color .15s,border-color .15s}
+.copy:hover{color:var(--heading);border-color:#6B7280}
+.copy.done{color:var(--accent);border-color:var(--accent)}
+.term pre code{all:unset}
+.term pre{margin:0;padding:16px 18px;font:13.5px/1.75 var(--font-mono);color:#E5E7EB;overflow-x:auto;tab-size:2}
+.term .k{color:var(--kw);font-weight:600} .term .s{color:var(--str)} .term .c{color:var(--cm);font-style:italic} .term .n{color:var(--num)} .term .f{color:var(--fn)} .term .p{color:var(--accent);font-weight:700}
+.term .ok{color:var(--accent)} .term .out{color:var(--muted)}
+.hero .term{margin:0}
+.hero .term pre{min-height:150px}
+.cursor{display:inline-block;width:8px;height:1.1em;vertical-align:-.15em;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:blink 1s steps(1) infinite}
+
+/* ---------- vista de módulo ---------- */
+.mod{display:flex;flex-direction:column;height:calc(100% - 57px)}
+.mod-head{border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mod-head-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;padding-block:10px}
+.mod-head h2{font-size:16px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.mod-head .count{font:600 12px var(--font-mono);color:var(--muted);white-space:nowrap}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 15px;border-radius:9px;border:1px solid var(--line-hover);background:transparent;color:#FFFFFF;font-size:13.5px;font-weight:600;white-space:nowrap;transition:border-color .15s,transform .15s,box-shadow .2s}
+.btn:hover{border-color:#6B7280}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:var(--glow)}
+.btn.primary:hover{box-shadow:0 0 40px rgba(57,255,20,.5)}
+.btn[disabled]{opacity:.3;cursor:default;box-shadow:none}
+.progress{height:3px;background:var(--surface)}
+.progress i{display:block;height:100%;background:var(--accent);box-shadow:var(--glow);width:0;transition:width .35s var(--ease)}
+.deck{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;overflow-y:auto;padding-block:30px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.slide-in{max-width:920px;margin:0 auto}
+.slide.active .slide-in > *{animation:rise .55s var(--ease) both}
+.slide.active .slide-in > *:nth-child(2){animation-delay:.05s} .slide.active .slide-in > *:nth-child(3){animation-delay:.1s}
+.slide.active .slide-in > *:nth-child(4){animation-delay:.15s} .slide.active .slide-in > *:nth-child(5){animation-delay:.2s}
+.slide.active .slide-in > *:nth-child(n+6){animation-delay:.25s}
+@keyframes rise{from{opacity:.0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kick{display:flex;align-items:center;gap:10px;font:600 11px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.kick span{color:var(--faint)}
+.slide h2{font-size:clamp(25px,3.6vw,38px);font-weight:800;letter-spacing:-.025em;margin:12px 0 16px}
+.slide h3{font-size:17px;font-weight:700;margin:24px 0 8px;display:flex;align-items:center;gap:8px}
+.slide h3::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.slide p{margin:10px 0;max-width:72ch}
+.slide ul,.slide ol{margin:10px 0;padding-left:22px}
+.slide li{margin:6px 0}
+.slide li::marker{color:var(--accent)}
+.slide b,.slide strong{color:var(--heading)}
+.lead{font-size:17.5px;color:var(--muted)}
+.cover{min-height:100%;display:flex;flex-direction:column;justify-content:center;position:relative}
+.cover .big{position:absolute;right:0;top:50%;transform:translateY(-50%);font:900 clamp(120px,22vw,260px)/1 var(--font-display);color:transparent;-webkit-text-stroke:1px var(--line);z-index:-1;pointer-events:none;user-select:none}
+.cover h2{font-size:clamp(34px,5.6vw,60px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{font:600 12px var(--font-mono);padding:7px 11px;border-radius:999px;border:1px solid var(--line-hover);color:var(--fg);transition:border-color .2s,color .2s}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:22px}
+.goals div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.goals div::before{content:"✓";color:var(--accent);font-weight:800}
+.mod-foot{border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
+.mod-foot-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.dotsnav{display:flex;gap:6px;justify-content:center;flex:1;min-width:0;overflow:hidden;flex-wrap:wrap;max-height:20px}
+.dotsnav button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:var(--line-hover);transition:background .2s,width .25s var(--ease),box-shadow .2s}
+.dotsnav button.on{width:22px;border-radius:4px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.dotsnav button.seen{background:#4B5563}
+
+/* bloques de contenido */
+.tw{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{background:var(--surface-2);text-align:left;font:600 11.5px var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+th,td{padding:10px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+tr:last-child td{border-bottom:0}
+.slide-in code,.flip code{font:.86em var(--font-mono);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--accent)}
+.box{position:relative;border:1px solid var(--line);border-left-width:3px;border-radius:12px;padding:13px 16px 13px 16px;margin:16px 0;background:var(--bg)}
+.box > b:first-child{display:flex;align-items:center;gap:8px;font:700 11px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}
+.box p{margin:5px 0}
+.box ul,.box ol{margin:6px 0}
+.box.ok{background:var(--ok-soft);border-color:rgba(57,255,20,.22);border-left-color:var(--accent)} .box.ok > b:first-child{color:var(--accent)}
+.box.bad{background:var(--bad-soft);border-color:rgba(255,92,122,.25);border-left-color:var(--bad)} .box.bad > b:first-child{color:var(--bad)}
+.box.info{background:var(--info-soft);border-color:rgba(0,128,255,.3);border-left-color:var(--info-line)} .box.info > b:first-child{color:var(--info)}
+.box.an{background:var(--violet-soft);border-color:rgba(191,0,255,.3);border-left-color:var(--violet-line)} .box.an > b:first-child{color:var(--violet)}
+.box.acc{background:var(--gold-soft);border-color:rgba(255,215,0,.25);border-left-color:var(--gold)} .box.acc > b:first-child{color:var(--gold)}
+.box > b:first-child::before{font-size:13px;letter-spacing:0}
+.box.ok > b:first-child::before{content:"✓"} .box.bad > b:first-child::before{content:"⚠"} .box.info > b:first-child::before{content:"ⓘ"} .box.an > b:first-child::before{content:"◈"} .box.acc > b:first-child::before{content:"★"}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:16px 0}
+.cols > *{min-width:0}
+.cols .box,.cols .tw,.cols .term{margin:0}
+.svgwrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.svgwrap svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.svgwrap text{font-family:var(--font-mono)}
+/* diagrama de pasos (se acomoda solo) */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:18px 0;counter-reset:fl}
+.flow .st{--c:var(--line-hover);flex:1 1 150px;min-width:0;border:1.5px solid var(--c);border-radius:12px;padding:12px 14px;background:var(--bg);position:relative;transition:transform .2s,box-shadow .2s}
+.flow .st:hover{transform:translateY(-2px);box-shadow:0 0 22px color-mix(in srgb,var(--c) 35%,transparent)}
+.flow .st b{display:block;color:var(--heading);font-size:15px}
+.flow .st span{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:3px}
+.flow .st small{display:block;font:600 10.5px var(--font-mono);color:var(--c);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.flow .ar{align-self:center;color:var(--faint);font-weight:700}
+@media (max-width:640px){.flow .ar{display:none}.flow .st{flex-basis:100%}}
+.layers{display:grid;gap:8px;margin:16px 0}
+.layers div{--c:var(--line-hover);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px}
+.layers b{color:var(--heading);font:700 13px var(--font-mono)}
+.layers span{color:var(--muted);font-size:14px}
+@media (max-width:540px){.layers div{grid-template-columns:1fr;gap:2px}}
+.math-block{overflow-x:auto;margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:center}
+mjx-container{color:var(--heading)}
+mjx-container[display="true"]{margin:.3em 0!important}
+.graph{margin:16px 0;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.graph svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.graph text{font-family:var(--font-mono)}
+.graph figcaption{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-top:10px;font:600 12px var(--font-mono);color:var(--muted)}
+.graph figcaption span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);box-shadow:0 0 6px var(--c);vertical-align:middle;margin-right:7px}
+.sg{font:700 15px var(--font-mono)}.sg.p{color:var(--accent)}.sg.m{color:var(--bad)}
+.ruffini{display:inline-grid;gap:4px;margin:12px 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:600 15px var(--font-mono)}
+.r-row{display:grid;grid-template-columns:repeat(5,44px);text-align:center}
+.r-row .r-k{color:var(--gold);border-right:2px solid var(--line-hover)}
+.r-row.mid{color:var(--info)}.r-row.res{border-top:2px solid var(--line-hover);padding-top:4px;color:var(--heading)}
+.r-row .z{color:var(--accent);text-shadow:0 0 8px rgba(57,255,20,.6)}
+.steps{counter-reset:sp;display:grid;gap:10px;margin:16px 0}
+.steps > div{counter-increment:sp;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.steps > div::before{content:counter(sp);width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:700 13px var(--font-mono);color:var(--accent-ink);background:var(--accent);box-shadow:0 0 12px rgba(57,255,20,.35)}
+.steps .why{display:table;font:600 11px var(--font-mono);color:var(--gold);border:1px solid rgba(255,215,0,.3);border-radius:999px;padding:1px 8px;margin-bottom:4px}
+.steps .mx{overflow-x:auto}
+
+/* trampas */
+.traps{display:grid;gap:10px;margin:16px 0}
+.traps div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;border:1px solid rgba(255,92,122,.22);background:var(--bad-soft);border-radius:10px;padding:11px 14px}
+.traps div::before{content:"!";width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:800 13px var(--font-mono);color:#000;background:var(--bad)}
+
+/* autoevaluación: tarjetas que se voltean */
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:16px 0}
+.flip{perspective:900px;min-height:150px;border:0;padding:0;background:none;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;min-height:150px;transition:transform .6s var(--ease);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .fa,.flip .fb2{position:absolute;inset:0;border-radius:12px;padding:14px 16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.flip .fa{border:1px solid var(--line-hover);background:var(--surface)}
+.flip .fa small{font:700 10.5px var(--font-mono);color:var(--info);letter-spacing:.1em}
+.flip .fa span{color:var(--heading);font-weight:600;font-size:14.5px}
+.flip .fa em{margin-top:auto;font:600 11px var(--font-mono);color:var(--faint);font-style:normal}
+.flip .fb2{border:1px solid rgba(57,255,20,.35);background:#06120A;transform:rotateY(180deg);font-size:14px;color:var(--fg)}
+.flip .fb2 small{font:700 10.5px var(--font-mono);color:var(--accent);letter-spacing:.1em}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+
+/* quiz */
+.q{border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;background:var(--bg)}
+.q .qn{font:600 11px var(--font-mono);color:var(--muted);letter-spacing:.1em}
+.q .qt{font-weight:700;color:var(--heading);margin:6px 0 12px;font-size:16px}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:11px;align-items:flex-start;text-align:left;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-size:14.5px;line-height:1.45;transition:border-color .15s,transform .15s}
+.opt .L{font:700 12px/22px var(--font-mono);width:24px;height:24px;flex:0 0 24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:#000}
+.opt:nth-child(1) .L{background:#39FF14} .opt:nth-child(2) .L{background:#0080FF;color:#FFF} .opt:nth-child(3) .L{background:#FFD700} .opt:nth-child(4) .L{background:#BF00FF;color:#FFF}
+.opt:hover:not([disabled]){border-color:var(--line-hover);transform:translateX(3px)}
+.opt.right{border-color:var(--accent);background:var(--ok-soft);box-shadow:0 0 18px rgba(57,255,20,.2);animation:pop .35s var(--ease)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft);animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.015)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.opt[disabled]{cursor:default}
+.fb{margin-top:11px;font-size:14.5px;border-radius:9px;padding:11px 13px;animation:rise .35s var(--ease)}
+.fb.ok{background:var(--ok-soft);border:1px solid rgba(57,255,20,.25)} .fb.ok b{color:var(--accent)}
+.fb.hint{background:var(--gold-soft);border:1px solid rgba(255,215,0,.25)} .fb.hint b{color:var(--gold)}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:18px 0;padding:16px 18px;border-radius:14px;background:var(--accent-soft);border:1px solid rgba(57,255,20,.3);animation:rise .4s var(--ease)}
+.score b{font:800 26px var(--font-display);color:var(--accent);text-shadow:var(--glow-text)}
+
+/* índice del módulo */
+.toc{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:flex;justify-content:flex-end;animation:fade .2s}
+@keyframes fade{from{opacity:.0}}
+.toc-panel{width:min(390px,100%);height:100%;background:var(--bg);border-left:1px solid var(--line);overflow-y:auto;animation:slideIn .3s var(--ease);
+  padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) 18px}
+@keyframes slideIn{from{transform:translateX(30px);opacity:.0}}
+.toc-panel h3{font-size:16px;margin-bottom:12px}
+.toc-panel button{display:flex;gap:10px;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:8px;background:none;font-size:14px;color:var(--fg);transition:background .15s}
+.toc-panel button span{font:600 12px var(--font-mono);color:var(--faint);min-width:22px}
+.toc-panel button:hover,.toc-panel button.on{background:var(--surface)}
+.toc-panel button.on span{color:var(--accent)}
+
+/* glosario */
+.gsearch{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line-hover);background:var(--surface);color:var(--heading);font:15px var(--font-body);margin:12px 0 6px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:12px 0}
+.gl div{border:1px solid var(--line);border-radius:10px;padding:11px 13px;transition:border-color .2s}
+.gl div:hover{border-color:var(--line-hover)}
+.gl b{display:block;font:700 13.5px var(--font-mono);color:var(--accent)}
+.gl p{margin:4px 0 0;font-size:14px}
+.gl small{color:var(--muted)}
+
+@media (max-width:820px){
+  .hero-in{grid-template-columns:1fr;padding-block:34px 22px;gap:26px}
+  .dotsnav{display:none}
+  .slide{padding-block:22px 36px}
+  .cover .big{opacity:.6}
+}
+@media (max-width:480px){
+  .mod-head h2{font-size:14px}
+  .btn{padding:0 11px}
+  .term pre{font-size:12.5px;padding:13px 14px}
+  table{font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#inicio" id="brand"></a>
+    <nav class="mnav" id="mnav" aria-label="Módulos"></nav>
+  </div>
+</header>
+
+<main id="home" class="wrap view">
+  <section class="hero"><div class="hero-in">
+    <div>
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="h1"></h1>
+      <p id="lead"></p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="term" aria-label="Tu avance">
+      <div class="term-bar"><div class="dots"><i></i><i></i><i></i></div><div class="term-title" id="htitle"></div></div>
+      <pre id="hterm"></pre>
+    </div>
+  </div></section>
+
+  <div class="sec-title"><h2>Módulos</h2><span>en el orden del curso</span></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="sec-title"><h2>Cómo estudiar con esto</h2></div>
+  <div class="howto">
+    <div><span class="k">01 · PRIMING</span><b>Primero el mapa</b><span>Antes de la clase o del tema, pasa rápido por las diapositivas para ver de qué se trata.</span></div>
+    <div><span class="k">02 · EXPLICA</span><b>En voz alta</b><span>Después de cada diapositiva, tapa la pantalla y dilo con tus palabras. Si no puedes, vuelve.</span></div>
+    <div><span class="k">03 · RECUERDA</span><b>Trampas y tarjetas</b><span>Antes del quiz, lee las trampas y voltea las tarjetas de autoevaluación sin mirar la respuesta.</span></div>
+    <div><span class="k">04 · NAVEGA</span><b>Atajos</b><span><kbd>←</kbd> <kbd>→</kbd> para moverte, <kbd>I</kbd> para el índice, deslizar en el celular.</span></div>
+  </div>
+</main>
+
+<section id="mod" class="mod" hidden>
+  <div class="mod-head"><div class="mod-head-in">
+    <a class="btn" href="#inicio" aria-label="Volver al inicio">← Inicio</a>
+    <h2 id="mtitle"></h2>
+    <span class="count" id="mcount"></span>
+    <button class="btn" id="tocbtn" aria-haspopup="dialog">Índice</button>
+  </div></div>
+  <div class="progress"><i id="mprog"></i></div>
+  <div class="deck" id="deck" tabindex="0" aria-roledescription="presentación"></div>
+  <div class="mod-foot"><div class="mod-foot-in">
+    <button class="btn" id="prev">‹ Anterior</button>
+    <div class="dotsnav" id="dotsnav" aria-label="Diapositivas"></div>
+    <button class="btn primary" id="next">Siguiente ›</button>
+  </div></div>
+</section>
+
+<div class="toc" id="toc" hidden role="dialog" aria-label="Índice del módulo">
+  <div class="toc-panel" id="tocpanel"></div>
+</div>
+
+<script>
+/* ===================== utilidades ===================== */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const SQLKW = "SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|BETWEEN|LIKE|ORDER|BY|GROUP|HAVING|LIMIT|ASC|DESC|AS|JOIN|ON|INNER|LEFT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DATABASE|ALTER|ADD|COLUMN|DROP|RENAME|TO|TRUNCATE|PRIMARY|KEY|FOREIGN|REFERENCES|CONSTRAINT|UNIQUE|DEFAULT|CHECK|AUTO_INCREMENT|SERIAL|INT|VARCHAR|DECIMAL|NUMERIC|DATE|DATETIME|TIMESTAMP|BOOLEAN|TEXT|USE|BEGIN|COMMIT|ROLLBACK|SAVEPOINT|CASE|WHEN|THEN|ELSE|END|DISTINCT|MODIFY|TYPE|TRUE|FALSE|IF|EXISTS|CASCADE|VIEW|GRANT|REVOKE|START|TRANSACTION";
+const sqlRe = new RegExp("\\b(" + SQLKW + ")\\b","g");
+const fnRe = /\b(COUNT|SUM|AVG|MIN|MAX|ROUND|NOW|CURRENT_DATE)\b/g;
+function hlLine(line, lang){
+  let code=line, com="";
+  const cmk = (lang==="sql") ? "--" : (lang==="java"||lang==="js") ? "//" : (lang==="gherkin"||lang==="text"||lang==="html") ? null : "#";
+  if(cmk){ const i=line.indexOf(cmk); if(i>=0 && !(lang==="sh" && i>0 && line[i-1]!==" ")){code=line.slice(0,i);com=line.slice(i);} }
+  const parts = code.split(/('[^']*'|"[^"]*")/);
+  code = parts.map(p=>{
+    if(/^('[^']*'|"[^"]*")$/.test(p)) return '<span class="s">'+p+'</span>';
+    if(lang==="sql") return p.replace(fnRe,'<span class="f">$1</span>').replace(sqlRe,'<span class="k">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="n">$1</span>');
+    if(lang==="sh") return p.replace(/^(\s*)(\$ )?([\w.\-]+)/,(m,a,b,c)=>a+(b?'<span class="p">$ </span>':'')+'<span class="k">'+c+'</span>')
+                          .replace(/(\s)(--?[\w\-]+)/g,'$1<span class="n">$2</span>').replace(/(&amp;&amp;|\|)/g,'<span class="p">$1</span>');
+    if(lang==="gherkin") return p.replace(/^(\s*)(Escenario|Característica|Dado|Cuando|Entonces|Y|Pero)\b/,'$1<span class="k">$2</span>');
+    if(lang==="java") return p.replace(/\b(public|private|protected|class|static|void|int|double|boolean|String|new|return|if|else|while|for|import|package)\b/g,'<span class="k">$1</span>').replace(/\b(\d+)\b/g,'<span class="n">$1</span>');
+    if(lang==="html") return p.replace(/(&lt;\/?)([\w]+)/g,'$1<span class="k">$2</span>');
+    return p;
+  }).join("");
+  return code + (com ? '<span class="c">'+com+'</span>' : "");
+}
+let termId=0;
+function code(lang,title,src){
+  const raw = src.replace(/^\n/,"").replace(/\n\s*$/,"");
+  const id="t"+(++termId);
+  const html = esc(raw).split("\n").map(l=>hlLine(l,lang)).join("\n");
+  return `<div class="term"><div class="term-bar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="term-title">${esc(title)}</div><button class="copy" data-copy="${id}" aria-label="Copiar código">copiar</button></div><pre id="${id}" tabindex="0">${html}</pre></div>`;
+}
+const sql = (src,title) => code("sql", title||"PostgreSQL · consulta.sql", src);
+const sh  = (src,title) => code("sh", title||"Terminal — bash", src);
+const gk  = (src,title) => code("gherkin", title||"historia.feature", src);
+const java= (src,title) => code("java", title||"Main.java", src);
+const html= (src,title) => code("html", title||"wiki.html", src);
+const tbl = (head, rows) => '<div class="tw"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+const box = (kind,label,h) => '<div class="box '+kind+'"><b>'+label+'</b>'+h+'</div>';
+const COLORS = {g:"var(--accent)",b:"var(--info-line)",y:"var(--gold)",p:"var(--violet-line)",r:"var(--bad)",n:"var(--line-hover)"};
+const flow = steps => '<div class="flow">'+steps.map((s,i)=>(i?'<span class="ar" aria-hidden="true">→</span>':'')+`<div class="st" style="--c:${COLORS[s[3]||"n"]}">${s[2]?'<small>'+s[2]+'</small>':''}<b>${s[0]}</b><span>${s[1]}</span></div>`).join("")+'</div>';
+const layers = rows => '<div class="layers">'+rows.map(r=>`<div style="--c:${COLORS[r[2]||"n"]}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join("")+'</div>';
+const M = tex => '<div class="math-block">\\['+tex+'\\]</div>';
+const steps = arr => '<div class="steps">'+arr.map(s=>`<div><div class="mx">${s[0]?'<span class="why">'+s[0]+'</span>':''}${s[1]}</div></div>`).join("")+'</div>';
+const store = {
+  get(k,d){try{const v=localStorage.getItem(COURSE.key+":"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(COURSE.key+":"+k,JSON.stringify(v))}catch(e){}}
+};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+
+const COURSE = {
+  key:"bd1m", brandA:"BD1", brandText:"BD1 Mastery", math:false,
+  glyph:'<svg viewBox="0 0 26 26" aria-hidden="true"><ellipse cx="13" cy="6" rx="9" ry="3.4" fill="#39FF14"/><path d="M4 6v14c0 1.9 4 3.4 9 3.4s9-1.5 9-3.4V6" fill="none" stroke="#39FF14" stroke-width="2"/><path d="M4 13c0 1.9 4 3.4 9 3.4s9-1.5 9-3.4" fill="none" stroke="#39FF14" stroke-width="2"/></svg>',
+  eyebrow:"Jala University · Base de Datos 1 · 26 oct – 16 dic 2026",
+  h1:"De la idea a la <span>consulta</span>.",
+  lead:"Base de Datos 1 completo en módulos cortos: del dato suelto al modelo ER, la normalización y el SQL que corre en el motor. Cada módulo trae trampas de examen, tarjetas de autoevaluación y un quiz con pistas.",
+  termTitle:"psql — hospitaldb",
+  term:(p,n)=>['<span class="p">hospitaldb=#</span> <span class="k">SELECT</span> <span class="f">COUNT</span>(*) <span class="k">FROM</span> modulos',
+               '<span class="p">hospitaldb-#</span> <span class="k">WHERE</span> quiz_aprobado = <span class="n">TRUE</span>;',
+               '<span class="out"> count</span>','<span class="out">-------</span>',`<span class="ok">     ${p}</span>`,`<span class="out">(1 fila) · ${n} módulos en total</span>`],
+  cardTag:m=>`<span class="pk">PK</span> modulo_${m.n}`, glosTag:'<span class="pk">PK</span> glosario', glosHint:"Ej.: transitiva, UNIQUE, HAVING"
+};
+
+/* ===================== diagramas ===================== */
+const svgAnsi = `<div class="svgwrap"><svg viewBox="0 0 640 230" width="640" role="img" aria-label="Arquitectura de tres niveles">
+<g fill="none" stroke="var(--line)" stroke-width="1.5">
+<rect x="20" y="14" width="600" height="58" rx="10" fill="var(--surface)"/>
+<rect x="20" y="86" width="600" height="58" rx="10" fill="var(--surface)"/>
+<rect x="20" y="158" width="600" height="58" rx="10" fill="var(--surface)"/></g>
+<rect x="20" y="14" width="6" height="58" fill="var(--accent)"/><rect x="20" y="86" width="6" height="58" fill="var(--info)"/><rect x="20" y="158" width="6" height="58" fill="var(--violet)"/>
+<text x="44" y="38" font-size="13" font-weight="700" fill="var(--fg)">NIVEL EXTERNO</text><text x="44" y="58" font-size="12" fill="var(--muted)">la vista de cada usuario · el cajero ve pedidos y precios</text>
+<text x="44" y="110" font-size="13" font-weight="700" fill="var(--fg)">NIVEL CONCEPTUAL</text><text x="44" y="130" font-size="12" fill="var(--muted)">el modelo lógico completo · Cliente, Pedido, Producto</text>
+<text x="44" y="182" font-size="13" font-weight="700" fill="var(--fg)">NIVEL INTERNO</text><text x="44" y="202" font-size="12" fill="var(--muted)">el almacenamiento físico · archivos, páginas, índices</text>
+</svg></div>`;
+
+function crow(x,y,kind){ /* extremo de línea en (x,y), apunta a la derecha */
+  const c="var(--fg)"; let s="";
+  const bar=(dx)=>`<line x1="${x+dx}" y1="${y-9}" x2="${x+dx}" y2="${y+9}" stroke="${c}" stroke-width="2"/>`;
+  const circ=(dx)=>`<circle cx="${x+dx}" cy="${y}" r="6" fill="var(--surface)" stroke="${c}" stroke-width="2"/>`;
+  const foot=`<line x1="${x+34}" y1="${y}" x2="${x+50}" y2="${y-10}" stroke="${c}" stroke-width="2"/><line x1="${x+34}" y1="${y}" x2="${x+50}" y2="${y+10}" stroke="${c}" stroke-width="2"/>`;
+  if(kind==="11") s=bar(30)+bar(40);
+  if(kind==="01") s=circ(24)+bar(40);
+  if(kind==="1N") s=bar(26)+foot;
+  if(kind==="0N") s=circ(22)+foot;
+  return `<line x1="${x}" y1="${y}" x2="${x+50}" y2="${y}" stroke="${c}" stroke-width="2"/>`+s;
+}
+const svgCrow = `<div class="svgwrap"><svg viewBox="0 0 560 220" width="560" role="img" aria-label="Símbolos de pata de gallo">
+${[["11","||","uno y solo uno (mandatorio)"],["01","○|","cero o uno (opcional)"],["1N","|<","uno o muchos (mandatorio)"],["0N","○<","cero o muchos (opcional)"]].map((r,i)=>{
+ const y=30+i*52; return crow(20,y,r[0])+`<rect x="70" y="${y-13}" width="18" height="26" fill="var(--surface-2)" stroke="var(--line)"/><text x="110" y="${y+5}" font-size="14" font-weight="700" fill="var(--accent-text)">${r[1]}</text><text x="160" y="${y+5}" font-size="13" fill="var(--fg)">${r[2]}</text>`}).join("")}
+</svg></div>`;
+
+const svgNorm = `<div class="svgwrap"><svg viewBox="0 0 700 120" width="700" role="img" aria-label="Pasos de la normalización">
+${[["Tabla original","todo junto",""],["1FN","sin grupos repetidos","var(--accent)"],["2FN","sin dependencias parciales","var(--info)"],["3FN","sin dependencias transitivas","var(--violet)"]].map((s,i)=>{
+ const x=10+i*172; return `<rect x="${x}" y="20" width="150" height="80" rx="10" fill="var(--surface)" stroke="${s[2]||'var(--line)'}" stroke-width="2"/><text x="${x+75}" y="54" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fg)">${s[0]}</text><text x="${x+75}" y="76" text-anchor="middle" font-size="10.5" fill="var(--muted)">${s[1]}</text>`+(i<3?`<path d="M${x+152} 60 l16 0 m-6 -6 l6 6 l-6 6" fill="none" stroke="var(--muted)" stroke-width="2"/>`:"")}).join("")}
+</svg></div>`;
+
+/* ===================== contenido ===================== */
+const MODS = [
+{ id:"m1", s:"Fundamentos", n:"01", name:"Fundamentos", week:"Semana 1",
+  desc:"Dato e información, base de datos y SGBD, por qué no un sistema de archivos, el modelo relacional y las claves.",
+  slides:[
+  {t:"Fundamentos", cover:true, h:`<p class="lead">Un dato suelto no dice nada. Con contexto se vuelve información, y cuando organizamos datos relacionados en tablas conectadas por claves tenemos una base de datos.</p><div class="chips"><span class="chip">dato → sabiduría</span><span class="chip">BD · SGBD · SBD</span><span class="chip">archivos vs BD</span><span class="chip">ANSI/SPARC</span><span class="chip">PK · FK</span><span class="chip">integridad</span></div>`},
+  {k:"Concepto", t:"Del dato a la sabiduría", h:`
+   ${tbl(["Nivel","Qué es","Ejemplo contable"],[
+    ["<b>Dato</b>","Un valor aislado, un hecho en bruto","<code>1.250.000</code> en una celda sin título"],
+    ["<b>Información</b>","Un dato con contexto","Saldo de la cuenta 1105 Caja a 31 de octubre: $1.250.000"],
+    ["<b>Conocimiento</b>","Información entendida y explicada","Un tablero de Power BI con la tendencia de gastos"],
+    ["<b>Sabiduría</b>","Decidir con ese conocimiento","Recortar el gasto que más crece"]])}
+   ${box("an","Analogía","<p>Una <b>F</b> puede ser <i>Femenino</i> en una tabla de personas y <i>Falso</i> en otra. El dato solo no basta: el contexto le da el significado.</p>")}
+   <p><b>Base de datos:</b> conjunto <b>organizado</b> de datos <b>relacionados</b>, que se pueden consultar y modificar, creado con un <b>propósito</b>. Representa una parte del mundo real (el <i>minimundo</i>).</p>`},
+  {k:"Concepto", t:"BD, SGBD y sistema de base de datos", h:`
+   ${tbl(["Término","Qué es","En una bodega"],[
+    ["<b>BD</b>","Guarda las tablas y los registros","La bodega con la mercancía"],
+    ["<b>SGBD / DBMS</b>","Software que ejecuta las consultas y administra la BD: MySQL, PostgreSQL, SQL Server","El bodeguero: busca, guarda y controla quién entra"],
+    ["<b>SBD</b>","Todo junto: SGBD + programas + datos","Toda la operación"]])}
+   <div class="cols">
+   ${box("info","El SGBD sirve para","<p>Definir (tipos y restricciones) · construir (guardar) · manipular (consultar, actualizar) · compartir (varios usuarios a la vez).</p>")}
+   ${box("acc","Servicio ≠ administrador","<p>El <b>servicio</b> (MySQL80, puerto 3306) es el motor que corre en Windows. <b>Workbench</b> o <b>pgAdmin</b> son solo la ventana para verlo.</p>")}
+   </div>`},
+  {k:"Comparación", t:"Sistema de archivos vs base de datos", h:`
+   <div class="cols">
+   ${box("bad","Sistema de archivos","<ul><li>Cada programa tiene su propio archivo</li><li>Redundancia: el mismo dato en varios lados</li><li>Sin control de permisos</li><li>Si algo falla a mitad de un pago, no se sabe qué quedó</li><li>Cambiar la estructura obliga a cambiar todos los programas</li></ul>")}
+   ${box("ok","Base de datos","<ul><li>Un solo lugar, menos redundancia</li><li>Solo usuarios autorizados cambian datos</li><li>Un cambio queda completo o se revierte</li><li>Varios usuarios sin pisarse</li><li>Independencia entre datos y programas</li></ul>")}
+   </div>
+   ${box("an","¿Excel es una base de datos?","<p>No. Guarda registros, pero no relaciona tablas, no impide datos inválidos y tiene límite de filas. Tu libro auxiliar en Excel es un archivo; Siigo y Contai por debajo usan una base de datos.</p>")}`},
+  {k:"Lectura de Jala", t:"Características y arquitectura de tres niveles", h:`
+   ${tbl(["Característica","Qué significa"],[
+    ["<b>Autodescriptiva</b>","Guarda los datos y su estructura en el catálogo (los <b>metadatos</b>). Como el PUC: no son los movimientos, es la descripción de cada cuenta"],
+    ["<b>Independencia de datos</b>","Cambiar la estructura no obliga a reescribir los programas"],
+    ["<b>Múltiples vistas</b>","Cada usuario ve solo lo que necesita (también es seguridad)"],
+    ["<b>Multiusuario</b>","Control de concurrencia: dos usuarios no cambian lo mismo a la vez"]])}
+   ${layers([["NIVEL EXTERNO","La vista de cada usuario: el cajero ve pedidos y precios","g"],["NIVEL CONCEPTUAL","El modelo lógico completo: Cliente, Pedido, Producto y sus relaciones","b"],["NIVEL INTERNO","El almacenamiento físico: archivos, páginas, índices en disco","p"]])}`},
+  {k:"Roles", t:"Usuarios del sistema", h:`
+   <div class="cols"><div>${tbl(["Rol","Qué hace"],[
+    ["<b>DBA</b>","Autoriza accesos, vigila seguridad y desempeño"],
+    ["<b>Diseñador</b>","Decide qué datos guardar y con qué estructura"],
+    ["<b>Analista</b>","Traduce lo que piden los usuarios en especificaciones"],
+    ["<b>Programador</b>","Implementa esas especificaciones"]])}</div>
+   <div>${tbl(["Usuario final","Ejemplo"],[
+    ["Casual","Consulta algo distinto cada vez"],
+    ["Principiante (paramétrico)","El cajero de banco con pantallas fijas"],
+    ["Sofisticado","Arma sus propias consultas"],
+    ["Autónomo","Mantiene su BD personal: el área contable"]])}</div></div>`},
+  {k:"Modelo relacional", t:"Tablas, filas y columnas", h:`
+   ${tbl(["Nombre formal","Nombre común","Ejemplo"],[["<b>Relación</b>","Tabla","<code>Producto</code>"],["<b>Atributo</b>","Columna","<code>precio</code>"],["<b>Tupla</b>","Fila o registro","(20, 'Memoria USB', 35000)"]])}
+   <div class="cols">
+   ${box("acc","Esquema ≠ datos","<p><b>Esquema</b> = la estructura (columnas, tipos, restricciones). <b>Datos</b> = el contenido. Agregar la columna <code>stock</code> cambia el esquema; cambiar un precio cambia un dato.</p>")}
+   ${box("info","Tipos que usó el profe","<p><code>INT</code> para IDs · <code>VARCHAR(n)</code> para texto · <code>DECIMAL(10,2)</code> para plata (exacto) · <code>DATE</code> y <code>TIMESTAMP</code> para fechas.</p>")}
+   </div>`},
+  {k:"Claves", t:"PK, FK y la tabla intermedia", h:`
+   <div class="cols">
+   ${box("acc","PK · clave primaria","<p>Identifica cada fila: <b>única y no nula</b>. Como el NIT de un tercero: no puede haber dos iguales ni uno vacío.</p>")}
+   ${box("info","FK · clave foránea","<p>Columna que <b>apunta a la PK</b> de otra tabla. Cada movimiento lleva el NIT del tercero, y ese NIT tiene que existir en el maestro.</p>")}
+   </div>
+   <h3>Muchos a muchos (N:M)</h3>
+   <p>Un pedido tiene varios productos y un producto sale en varios pedidos. Eso no cabe en dos tablas: se crea <code>DetallePedido</code> con las dos FK, igual que el encabezado y las líneas de una factura.</p>
+   ${tbl(["id_pedido","id_producto","cantidad"],[["101","10","2"],["101","20","1"],["102","30","1"]])}`},
+  {k:"Integridad", t:"Reglas que evitan datos inválidos", h:`
+   ${tbl(["Restricción","Regla","Qué impide"],[["<code>PRIMARY KEY</code>","Unicidad","Dos productos con ID 10"],["<code>FOREIGN KEY</code>","Integridad referencial","Un pedido de un cliente que no existe"],["<code>NOT NULL</code>","Valor obligatorio","Un producto sin nombre"],["<code>CHECK</code>","Condición (dominio)","Un precio negativo"]])}
+   ${box("bad","Regla de oro del profe","<p>Nunca borres físicamente un dato de una tabla de empresa. Usa <b>soft delete</b>: una columna <code>activo</code> que pasa a <code>FALSE</code>. Es lo mismo que <b>anular</b> un comprobante en vez de borrarlo: la trazabilidad queda.</p>")}`},
+
+  {k:"SQL", t:"Las primeras consultas", h:`${sql(`
+SELECT nombre, precio      -- ¿qué columnas?
+FROM producto              -- ¿de qué tabla?
+WHERE precio >= 8000
+  AND precio <= 20000      -- las dos condiciones
+ORDER BY precio DESC;      -- de mayor a menor`, "MySQL Workbench · tienda.sql")}
+   ${tbl(["Paso","Qué hace el motor","Resultado"],[["1. FROM","Toma la tabla Producto","Cuaderno 8000 · USB 35000 · Botella 18000"],["2. WHERE","Deja las filas entre 8000 y 20000","Cuaderno · Botella"],["3. SELECT","Muestra nombre y precio","—"],["4. ORDER BY DESC","Ordena de mayor a menor","Botella 18000 · Cuaderno 8000"]])}
+   ${box("info","JOIN: reunir dos tablas","<p>Para saber qué compró Ana se unen Cliente y Pedido por la clave compartida: <code>FROM cliente c JOIN pedido p ON c.id_cliente = p.id_cliente</code>.</p>")}`},
+  {k:"Práctica", t:"Crear la base en Workbench", h:`${sql(`
+CREATE DATABASE tienda;              -- en Workbench: "Create a new schema"
+USE tienda;
+CREATE TABLE Producto (
+  Id     INT PRIMARY KEY,
+  Nombre VARCHAR(50) NOT NULL,
+  Precio DECIMAL(10,2) CHECK (Precio >= 0)
+);
+INSERT INTO Producto VALUES (10, 'Cuaderno', 8000);`, "MySQL Workbench · tienda.sql")}
+   <div class="cols">${box("acc","Convención del profe","<p>Nombre de la tabla y de los atributos con la primera letra en mayúscula (<code>Producto</code>, <code>Precio</code>), pensando en las clases de programación.</p>")}
+   ${box("an","Otros modelos","<p>Jerárquico, de red, orientado a objetos y <b>NoSQL</b> (MongoDB). En BD1 todo es relacional; NoSQL se ve en BD2.</p>")}</div>`},
+  ],
+  traps:["<b>Dato ≠ información:</b> la información es el dato <b>con contexto</b>.", "<b>SGBD ≠ base de datos:</b> MySQL es el programa; la BD son los datos.", "<b>Excel no es una base de datos:</b> no relaciona tablas ni impide datos inválidos.", "<b>Esquema</b> = estructura; <b>datos</b> = contenido. Agregar una columna cambia el esquema.", "Una <b>FK sí puede repetirse</b>; una PK no.", "Nunca borres físicamente: <b>soft delete</b>."],
+  self:[["¿Qué diferencia hay entre dato e información?", "La información es el dato con contexto: «35000» vs «la USB cuesta $35.000»."], ["¿Qué es un SGBD? Da dos ejemplos.", "El software que administra la base y ejecuta las consultas: MySQL, PostgreSQL."], ["Nombra 3 ventajas de una BD sobre archivos.", "Menos redundancia, control de acceso y cambios completos o revertidos (también: concurrencia, backups, independencia)."], ["¿Cuáles son los 3 niveles de ANSI/SPARC?", "Externo (vistas), conceptual (modelo lógico) e interno (físico)."], ["¿Cómo resuelves una relación N:M?", "Con una tabla intermedia que tiene las dos FK."], ["¿Qué es un soft delete?", "Marcar el registro como inactivo en vez de borrarlo."]],
+  quiz:[
+   {q:"El valor 35000 escrito solo en una celda, sin título ni contexto, es…", a:"Un dato", w:["Información","Conocimiento","Un metadato"], ex:"Sin contexto es un hecho en bruto. Con contexto («precio de la memoria USB») pasa a ser información.", hint:"Pregúntate: ¿alguien que lo lea sabe qué significa?"},
+   {q:"¿Qué es MySQL dentro de un sistema de base de datos?", a:"El SGBD que ejecuta las consultas", w:["La base de datos con las tablas","El cliente gráfico para ver tablas","El lenguaje de las consultas"], ex:"MySQL es el sistema gestor. Workbench es solo la ventana, SQL es el lenguaje y la BD son los datos.", hint:"Piensa en la bodega, el bodeguero y el formulario de pedido."},
+   {q:"Agregar la columna stock a la tabla Producto cambia…", a:"El esquema de la tabla", w:["Los datos de la tabla","La clave primaria","El nivel externo"], ex:"El esquema es la estructura (columnas, tipos). Los datos son las filas que guarda.", hint:"¿Estás cambiando un valor o la forma de la tabla?"},
+   {q:"¿Cómo se resuelve una relación muchos a muchos entre Pedido y Producto?", a:"Con una tabla intermedia con las dos FK", w:["Con una FK en la tabla Producto","Con una FK en la tabla Pedido","Con una columna con varios productos"], ex:"La tabla intermedia (DetallePedido) guarda cada combinación pedido–producto, como las líneas de una factura.", hint:"Una sola FK solo puede apuntar a un registro del otro lado."},
+   {q:"Un empleado se retira. Según el profe, ¿qué se hace con su registro?", a:"Marcarlo inactivo con un soft delete", w:["Borrarlo con DELETE y su WHERE","Vaciar la tabla con TRUNCATE","Moverlo a una tabla de ex empleados"], ex:"El soft delete lo saca del sistema pero conserva su historial para auditorías.", hint:"¿Qué haces con un comprobante contable mal hecho?"},
+  ]},
+
+{ id:"m2", s:"Modelo ER", n:"02", name:"Modelo entidad-relación", week:"Semana 2",
+  desc:"Notación de Chen: entidades, tipos de atributo, entidades débiles, cardinalidad y participación.",
+  slides:[
+  {t:"Modelo entidad-relación", cover:true, h:`<p class="lead">El primer dibujo de la base de datos: qué cosas existen (entidades), qué se sabe de ellas (atributos) y cómo se conectan (relaciones). Notación de Chen, con el ejemplo de una plataforma de streaming.</p><div class="chips"><span class="chip">ER → lógico → físico</span><span class="chip">símbolos de Chen</span><span class="chip">tipos de atributo</span><span class="chip">fuerte vs débil</span><span class="chip">(N,1)</span></div>`},
+  {k:"Mapa", t:"Los tres modelos", h:`
+   ${tbl(["Modelo","Notación","Vocabulario"],[["<b>Entidad-relación (ER)</b>","Chen: rectángulos, óvalos, rombos","entidad · atributo · relación"],["<b>Lógico</b>","Pata de gallo (crow's foot)","tabla · columna · fila"],["<b>Físico</b>","SQL en el motor","CREATE TABLE …"]])}
+   ${box("acc","Convenciones de la practitioner","<p>Entidades en <b>singular y CamelCase</b> (<code>DetalleVenta</code>) · atributos en <b>snake_case</b> con el nombre de la entidad (<code>correo_usuario</code>) · líneas sin flecha · entre dos entidades siempre hay un <b>rombo con un verbo</b>.</p>")}`},
+  {k:"Símbolos", t:"Los símbolos de Chen", h:`
+   ${tbl(["Símbolo","Significa","Ejemplo"],[
+    ["▭ Rectángulo","Entidad fuerte","Usuario"],["▭▭ Rectángulo doble","Entidad débil","Suscripción"],
+    ["◇ Rombo","Relación (con un verbo)","tiene, crea, consume"],["◇◇ Rombo doble","Relación de identificación","une la débil con su fuerte"],
+    ["◇ dentro de ▭","Entidad asociativa (N:M)","Perfil–Contenido"],["⬭ Óvalo","Atributo simple","correo_usuario"],
+    ["⬭ subrayado","Atributo clave","<u>id_usuario</u>"],["⬭⬭ Óvalo doble","Multivaluado","teléfono"],["⬭ punteado","Derivado","edad"]])}
+   ${box("bad","Ojo","<p>El atributo <b>compuesto</b> no tiene símbolo propio: es un óvalo padre con sus partes en óvalos conectados a él.</p>")}`},
+  {k:"Atributos", t:"Tipos de atributo", h:`
+   ${tbl(["Atributo de Usuario","Tipo","Por qué"],[
+    ["<u>id_usuario</u>","Clave","Único, identifica a cada usuario"],["correo_usuario","Simple","No se descompone"],
+    ["nombre_completo","Compuesto","Se divide en nombre + apellido"],["estado","Simple","Activo o inactivo, nunca los dos a la vez"],
+    ["fecha_nacimiento","Simple","Da origen a la edad"],["edad","Derivado","Se calcula desde fecha_nacimiento"],["teléfono","Multivaluado","Varios teléfonos al mismo tiempo"]])}
+   <div class="cols">${box("info","Clave natural vs artificial","<p><b>Natural:</b> propia del objeto (cédula, número de serie). <b>Artificial:</b> asignada (<code>id_usuario</code> autonumérico).</p>")}
+   ${box("an","Simple ≠ único","<p>Simple es que no se descompone. Único suena a clave. Son cosas distintas.</p>")}</div>`},
+  {k:"Entidades", t:"Fuerte, débil y cuándo separar", h:`
+   <div class="cols">${box("ok","Entidad fuerte","<p>Existe por sí sola. <b>Usuario</b> sigue registrado aunque cancele la suscripción.</p>")}
+   ${box("acc","Entidad débil","<p>Depende de otra para existir. <b>Suscripción</b> no existe sin un usuario: si muere la fuerte, muere la débil.</p>")}</div>
+   <h3>¿Plan va dentro de Suscripción?</h3>
+   ${tbl(["Si…","Entonces…"],[["Solo actualizas el plan cuando el usuario cambia","Todo puede vivir en Suscripción"],["Quieres guardar el historial (básico en 2025, estándar en 2026)","Plan como entidad aparte"]])}
+   ${box("info","La regla","<p>El diseño es tomar decisiones según el <b>requerimiento</b>. Un diseño distinto no está mal si lo justificas: en la presentación final te preguntan <b>por qué</b>.</p>")}`},
+  {k:"Cardinalidad", t:"El par (cardinalidad, participación)", h:`
+   <p>En cada línea se anota un par: el primer número es el <b>máximo</b> y el segundo el <b>mínimo</b>. <b>0 = opcional, 1 = mandatorio</b>.</p>
+   ${tbl(["Par","Se lee"],[["<code>(1,0)</code>","cero o uno"],["<code>(1,1)</code>","uno y solo uno"],["<code>(N,0)</code>","cero o muchos"],["<code>(N,1)</code>","uno o muchos"]])}
+   ${box("acc","Cómo se lee: mirando al frente","<p>Cliente <code>(1,1)</code> — realiza — <code>(N,0)</code> Factura. El <code>(N,0)</code> junto a Factura dice que <b>un cliente</b> tiene 0 o muchas facturas. El <code>(1,1)</code> junto a Cliente dice que <b>una factura</b> es de un solo cliente.</p>")}
+   ${box("info","Las 2 preguntas para cada lado","<p>1. A UN cliente, ¿cuántas facturas le tocan como máximo? → 1 o N.<br>2. ¿Puede existir un cliente con cero facturas? → 0 o 1.<br>Hazlas de A hacia B y de B hacia A.</p>")}`},
+  {k:"Muchos a muchos", t:"N:M y el ejemplo completo", h:`
+   <p>En una N:M un lado lleva <b>N</b> y el otro <b>M</b>: las dos significan «muchos», pero las cantidades no tienen que ser iguales.</p>
+   ${tbl(["Relación","Cardinalidad","Razonamiento"],[
+    ["Usuario <b>tiene</b> Suscripción","1:1 opcional","Una por cuenta, y puede no tener"],
+    ["Suscripción <b>contiene</b> Plan","N:1 mandatoria","Toda suscripción tiene un plan"],
+    ["Usuario <b>crea</b> Perfil","1:N mandatoria","Siempre hay al menos un perfil"],
+    ["Perfil <b>consume</b> Contenido","N:M","Un perfil ve mucho contenido y viceversa"]])}
+   ${box("an","Contenido, no Película","<p>Película, Serie y Documental serían tres entidades casi iguales. Mejor una entidad <b>Contenido</b> con un atributo <code>tipo</code>.</p>")}`},
+
+  {k:"Herramienta", t:"Cómo dibujarlo en draw.io", h:`
+   <ol><li>Barra izquierda → <b>Entity Relation</b> (al final de la lista).</li><li>Rectángulo para cada entidad, en singular y CamelCase.</li><li>Óvalos para los atributos; subraya la clave.</li><li>Un rombo con un <b>verbo</b> entre cada par de entidades.</li><li>Anota el par <code>(cardinalidad, participación)</code> en cada línea, sin flechas.</li><li>Selecciona el grupo listo → clic derecho → <b>Agrupar</b>.</li></ol>
+   ${box("bad","Corrección de la practitioner","<p>Un compañero conectó «Descargas» directo a otra entidad. Entre dos entidades <b>siempre</b> va un rombo con un verbo.</p>")}
+   ${box("info","Tarea de la tutoría","<p>Agregar mínimo 2 entidades con mínimo 5 atributos de distintos tipos: Casa productora, Premio (N:M opcional con Contenido), Categoría, Descargas.</p>")}`},
+  ],
+  traps:["Chen = <b>ER</b> · pata de gallo = <b>lógico</b>. No las mezcles.", "<b>Simple ≠ único:</b> único suena a clave; simple es que no se descompone.", "El <b>compuesto</b> no lleva símbolo propio.", "<b>Estado</b> es simple aunque tenga varias opciones.", "El rombo lleva <b>solo el verbo</b>; la cardinalidad va en las líneas.", "<b>0 = opcional, 1 = mandatorio.</b> Primero el máximo, después el mínimo.", "Entidades en <b>singular</b>, aunque la lectura diga plural."],
+  self:[["¿Por qué edad es derivado?", "Se calcula desde fecha_nacimiento."], ["¿Diferencia entre nombre_completo y username?", "Nombre es compuesto (nombre + apellido); username es simple y distinto del nombre."], ["Clave natural vs artificial", "Natural: propia del objeto (cédula). Artificial: asignada (id autonumérico)."], ["¿Qué significa (N,1)?", "Uno o muchos, mandatorio."], ["¿Cuándo separar Plan de Suscripción?", "Cuando quieres guardar el historial de planes."], ["3 formas de dibujar N:M en Chen", "Entidad intermedia con dos rombos · un rombo con N y M · entidad asociativa."]],
+  quiz:[
+   {q:"En el ER, ¿qué tipo de atributo es la edad si ya guardas la fecha de nacimiento?", a:"Derivado", w:["Simple","Compuesto","Multivaluado"], ex:"Se calcula desde fecha_nacimiento, por eso se dibuja con óvalo punteado y no se guarda.", hint:"¿Necesitas guardarla o la puedes sacar de otro dato?"},
+   {q:"El atributo estado (activo o inactivo) de un usuario es…", a:"Simple, porque tiene un solo valor a la vez", w:["Multivaluado, porque tiene varias opciones","Compuesto, porque tiene dos estados","Derivado, porque depende de las fechas"], ex:"Tener varias opciones posibles no lo hace multivaluado. Multivaluado es guardar varios valores al mismo tiempo.", hint:"¿Un usuario puede estar activo e inactivo en el mismo momento?"},
+   {q:"¿Qué significa el par (N,0) junto a una entidad?", a:"Le pueden tocar cero o muchas", w:["Le toca una y solo una","Le pueden tocar una o muchas","Le pueden tocar cero o una"], ex:"El primer valor es el máximo (N = muchos) y el segundo el mínimo (0 = opcional).", hint:"Primero va el máximo y después el mínimo."},
+   {q:"Suscripción no puede existir si no hay un usuario. Suscripción es una…", a:"Entidad débil", w:["Entidad fuerte","Entidad asociativa","Relación de identificación"], ex:"Depende de otra entidad para existir: si se elimina la fuerte, desaparece la débil.", hint:"¿Existe por sí sola?"},
+   {q:"¿Qué va escrito dentro del rombo de una relación?", a:"Solo el verbo que las une", w:["El verbo y la cardinalidad","La FK de la relación","El nombre de las dos entidades"], ex:"El rombo lleva solo el verbo. La cardinalidad va en las líneas y la FK aparece recién en el modelo lógico.", hint:"La FK todavía no existe en el ER."},
+  ]},
+
+{ id:"m3", s:"Modelo lógico", n:"03", name:"Modelo lógico", week:"Semana 2",
+  desc:"Pata de gallo: cómo cada atributo y cada relación del ER se convierte en tablas, PK y FK.",
+  slides:[
+  {t:"Modelo lógico (pata de gallo)", cover:true, h:`<p class="lead">El ER se traduce a tablas con columnas, tipos, PK y FK. Cada símbolo del ER tiene una regla de conversión, y las relaciones se dibujan con patas de gallo.</p><div class="chips"><span class="chip">PK · FK · NULL</span><span class="chip">atributos → columnas</span><span class="chip">relaciones → FK</span><span class="chip">restricciones</span><span class="chip">cascada</span></div>`},
+  {k:"Base", t:"PK, FK y el orden de las columnas", h:`
+   <div class="cols">${box("acc","PK","<p>El atributo clave del ER. Por defecto, cada tabla tiene su <code>id_…</code> de tipo <code>INT</code>.</p>")}
+   ${box("info","FK","<p>Columna que apunta a la PK de otra tabla. En el ER no se dibuja: aparece en el lógico.</p>")}</div>
+   ${tbl(["Orden en cada tabla"],[["1. La <b>PK</b> arriba"],["2. Las columnas propias"],["3. Las <b>FK</b> al final"]])}
+   ${box("an","NULL o NOT NULL","<p><b>NOT NULL</b> si el dato es obligatorio para crear el registro (nombre, username). <b>NULL</b> si puedes crear el registro sin él (la descripción de una suscripción).</p>")}`},
+  {k:"Conversión", t:"Cada tipo de atributo", h:`
+   ${tbl(["En el ER","En el lógico","Ejemplo"],[
+    ["Clave","PK de la tabla","<code>id_usuario INT</code>"],["Simple","Una columna","<code>correo_usuario VARCHAR(50)</code>"],
+    ["Compuesto","Solo sus partes; el padre desaparece","<code>nombre_usuario</code> + <code>apellido_usuario</code>"],
+    ["Derivado","<b>No va</b>: va el dato del que se calcula","<code>fecha_nacimiento</code>, no <code>edad</code>"],
+    ["Multivaluado","Tabla nueva con su PK y FK a la principal","<code>TelefonoUsuario(id_telefono_usuario, numero, id_usuario)</code>"]])}
+   ${box("bad","¿Por qué no telefono_1 y telefono_2?","<p>Funciona hasta que aparece un tercer teléfono y hay que modificar la tabla. Con la tabla multivaluada, un teléfono nuevo es solo una fila más.</p>")}`},
+  {k:"Símbolos", t:"La pata de gallo", h:`${svgCrow}
+   ${box("acc","Reglas","<p>El <b>círculo</b> es opcional (0) y la <b>rayita</b> es mandatoria (1). La pata de gallo siempre va del lado de la tabla que <b>tiene la FK</b>, el lado «muchos».</p>")}`},
+  {k:"Conversión", t:"Cada tipo de relación", h:`
+   ${tbl(["Relación","¿Dónde va la FK?","Ejemplo"],[
+    ["<b>1:1</b>","En la tabla que decidas, con <code>UNIQUE</code>","<code>Suscripcion.id_usuario INT UNIQUE</code>"],
+    ["<b>1:N</b>","En la tabla del lado «muchos»","<code>Perfil.id_usuario</code>"],
+    ["<b>N:M</b>","Tabla intermedia con las dos FK","<code>PerfilContenido(id_perfil, id_contenido)</code>"]])}
+   ${box("info","El UNIQUE de la 1:1","<p>Una FK sola permite que muchas suscripciones apunten al mismo usuario (eso es 1:N). El <code>UNIQUE</code> obliga a que cada usuario aparezca una sola vez.</p>")}`},
+  {k:"Tipos y restricciones", t:"Tipos de datos y restricciones", h:`
+   <div class="cols"><div>${tbl(["Familia","Tipos"],[["Texto","<code>CHAR(n)</code>, <code>VARCHAR(n)</code>, <code>TEXT</code>"],["Números","<code>INT</code>, <code>BIGINT</code>, <code>DECIMAL(n,s)</code>"],["Fecha","<code>DATE</code>, <code>TIME</code>, <code>TIMESTAMP</code>"],["Lógico","<code>BOOLEAN</code>"]])}</div>
+   <div>${tbl(["Restricción","Asegura"],[["<code>NOT NULL</code>","No vacío"],["<code>UNIQUE</code>","No se repite"],["<code>PRIMARY KEY</code>","NOT NULL + UNIQUE"],["<code>FOREIGN KEY</code>","Existe en otra tabla"],["<code>CHECK</code>","Cumple una condición"],["<code>DEFAULT</code>","Valor si no se envía"]])}</div></div>
+   ${box("acc","DECIMAL(6,2)","<p>Primero la precisión total (6 dígitos) y luego los decimales (2): llega hasta <b>9999,99</b>.</p>")}
+   ${box("bad","Teléfonos y celulares","<p>Un celular de 10 dígitos con <code>INT</code> pierde el 0 o el +57. Usa <code>VARCHAR(15)</code>.</p>")}`},
+  {k:"Integridad", t:"Integridad referencial y cascada", h:`
+   ${tbl(["Opción","Al borrar o cambiar el padre"],[["<b>Integridad referencial</b>","No deja borrar la empresa si tiene representantes"],["<b>ON DELETE CASCADE</b>","Borra la empresa y todos sus representantes"],["<b>ON UPDATE CASCADE</b>","Si cambia la PK del padre, se actualiza en los hijos"]])}
+   ${box("bad","Peligro","<p>Las cascadas de borrado se llevan datos sin avisar. En la vida real se prefiere el <b>soft delete</b>.</p>")}`},
+
+  {k:"Ejemplo completo", t:"El streaming en tablas", h:`
+   ${tbl(["Tabla","Columnas","De dónde sale"],[["<code>Usuario</code>","id_usuario PK · correo · nombre · apellido · username · password · fecha_nacimiento","Entidad fuerte; el compuesto se partió y edad no va"],["<code>TelefonoUsuario</code>","id_telefono_usuario PK · codigo_pais · numero · id_usuario FK","Multivaluado"],["<code>Suscripcion</code>","id_suscripcion PK · estado · fecha_pago · id_usuario FK UNIQUE · id_plan FK","1:1 con Usuario, N:1 con Plan"],["<code>Plan</code>","id_plan PK · nombre_plan · valor_plan DECIMAL(6,2)","Se separó para guardar historial"],["<code>Perfil</code>","id_perfil PK · nombre · tipo_perfil · id_usuario FK","1:N con Usuario"],["<code>PerfilContenido</code>","id PK · id_perfil FK · id_contenido FK","Tabla intermedia de la N:M"]])}
+   ${box("bad","Dato de la vida real","<p>En clase pusieron el CVV de la tarjeta como columna. Las normas de pagos (PCI DSS) <b>prohíben guardarlo</b> después de autorizar el pago.</p>")}
+   ${box("info","Imágenes","<p>No se guarda el archivo en la base: se guarda la <b>ruta</b> como <code>VARCHAR</code>.</p>")}`},
+  ],
+  traps:["El <b>derivado no va</b>; va el atributo del que sale.", "El <b>compuesto</b> desaparece; quedan sus partes.", "El <b>multivaluado</b> se vuelve otra tabla con FK.", "<b>1:1</b> → FK donde decidas, con <code>UNIQUE</code>.", "<b>1:N</b> → FK en el lado muchos. <b>N:M</b> → tabla intermedia.", "La pata de gallo va del lado de la tabla <b>con la FK</b>.", "Orden: <b>PK → columnas → FK</b>."],
+  self:[["¿Qué pasa con edad en el lógico?", "No va: se guarda fecha_nacimiento."], ["¿Por qué el teléfono es una tabla?", "Porque un teléfono nuevo es una fila más, sin cambiar la estructura."], ["¿Qué palabra hace 1:1 una FK?", "UNIQUE."], ["¿Hacia dónde apuntan las patas en una N:M?", "Hacia la tabla intermedia."], ["¿Qué es NOT NULL + UNIQUE juntas?", "Lo que garantiza una PRIMARY KEY."], ["¿Hasta qué número llega DECIMAL(6,2)?", "9999,99."]],
+  quiz:[
+   {q:"Al pasar el ER al lógico, ¿qué pasa con un atributo derivado como edad?", a:"No va; queda el atributo del que se calcula", w:["Se vuelve una columna calculada","Se vuelve una tabla con FK","Se guarda como columna con DEFAULT"], ex:"Solo se guarda fecha_nacimiento. La edad se calcula con SQL cuando se necesita.", hint:"¿Qué pasaría con la edad guardada dentro de un año?"},
+   {q:"En una relación 1:N entre Usuario y Perfil, ¿dónde va la FK?", a:"En Perfil, el lado de muchos", w:["En Usuario, el lado de uno","En una tabla intermedia","En las dos tablas a la vez"], ex:"Cada perfil apunta a su único usuario. Si la pusieras en Usuario, necesitarías varias columnas de perfil.", hint:"¿Qué tabla puede guardar un solo valor que apunte a la otra?"},
+   {q:"¿Qué palabra convierte una FK en una relación 1:1?", a:"UNIQUE", w:["NOT NULL","CHECK","DEFAULT"], ex:"Con UNIQUE, cada valor de la FK aparece una sola vez: cada usuario tiene una sola suscripción.", hint:"El problema es que el mismo usuario aparezca dos veces."},
+   {q:"En la pata de gallo, el círculo en el extremo de una línea significa…", a:"Que la relación es opcional", w:["Que la relación es mandatoria","Que hay muchos registros","Que esa tabla tiene la PK"], ex:"Círculo = 0 = opcional. Rayita = 1 = mandatorio. La pata indica «muchos».", hint:"Un círculo se parece a un número."},
+   {q:"¿Cómo queda un atributo multivaluado como teléfono en el lógico?", a:"Una tabla nueva con su PK y una FK", w:["Varias columnas numeradas en la tabla","Una columna con los valores separados","Una columna con CHECK de formato"], ex:"TelefonoUsuario guarda un teléfono por fila y apunta al usuario: así un teléfono más es solo una fila más.", hint:"¿Qué pasa cuando llega un teléfono adicional?"},
+  ]},
+
+{ id:"m4", s:"Normalización", n:"04", name:"Normalización", week:"Semana 3",
+  desc:"Redundancia y anomalías, dependencias funcionales y el paso a paso de 1FN, 2FN y 3FN.",
+  slides:[
+  {t:"Normalización", cover:true, h:`<p class="lead">Un proceso repetitivo que aplica reglas (las formas normales) para quitar la redundancia y proteger la integridad. Se hace en el diseño, antes de crear las tablas en el motor.</p>${flow([["Tabla original","todo junto, con repetidos","Inicio","n"],["1FN","sin grupos repetidos, valores atómicos","Paso 1","g"],["2FN","sin dependencias parciales","Paso 2","b"],["3FN","sin dependencias transitivas","Paso 3","p"]])}`},
+  {k:"Problema", t:"Redundancia y anomalías", h:`
+   <p>La <b>redundancia</b> es el mismo dato repetido en varios lugares. Produce tres anomalías:</p>
+   ${tbl(["Anomalía","Ejemplo"],[["<b>De actualización</b>","Cambia el nombre del departamento y hay que editarlo en 3.000 filas; si se te pasa una, queda inconsistente"],["<b>De borrado</b>","Se jubila un profesor y al borrar sus filas se pierden sus alumnos"],["<b>De inserción</b>","No puedes registrar un profesor nuevo hasta que alguien tome su materia"]])}
+   ${box("ok","Beneficios (masterclass)","<p>1. Reduce la redundancia · 2. Asegura la consistencia · 3. Mejora la flexibilidad de las consultas. Bonus: menos espacio y menos borrados no deseados.</p>")}`},
+  {k:"Vocabulario", t:"Lo que necesitas saber antes", h:`
+   ${tbl(["Término","Significa","Ejemplo"],[
+    ["Valor atómico","Una celda, un valor","<code>310 555 1234</code>, no una lista"],["Grupo repetitivo","Columnas que repiten lo mismo","<code>proyecto1</code>, <code>proyecto2</code>"],
+    ["Clave compuesta","PK de 2 o más columnas","<code>(id_evento, id_artista)</code>"],["Dependencia funcional <code>A → B</code>","Conocer A te dice B","<code>id_cliente → nombre_cliente</code>"],
+    ["Dependencia <b>parcial</b>","Un no clave depende de <b>parte</b> de la clave","<code>id_evento → nombre_evento</code>"],["Dependencia <b>transitiva</b>","Un no clave depende de <b>otro no clave</b>","<code>id_evento → id_sede → ciudad</code>"]])}`},
+  {k:"1FN", t:"Primera forma normal: quita los grupos repetidos", h:`
+   ${box("acc","Regla","<p>Tiene PK · valores atómicos · sin grupos repetitivos · sin filas duplicadas.</p>")}
+   <div class="cols"><div><b>Antes</b>${tbl(["id","nombre","teléfono"],[["1","Ram","310…, 300…"]])}</div>
+   <div><b>Después</b>${tbl(["id_tel","numero","id_estudiante"],[["1","310…","1"],["2","300…","1"]])}</div></div>
+   ${box("bad","Trampa","<p>Partir en <code>telefono1</code>, <code>telefono2</code>, <code>telefono3</code> <b>no</b> es 1FN: es un grupo repetitivo. ¿Y el cuarto teléfono?</p>")}`},
+  {k:"2FN", t:"Segunda forma normal: quita las dependencias parciales", h:`
+   ${box("acc","Regla","<p>Está en 1FN y cada columna no clave depende de la <b>clave completa</b>. Si la PK es de una sola columna, ya está en 2FN.</p>")}
+   <p><code>ProyectoAsignado(num_empleado, num_proyecto, proyecto, costo)</code></p>
+   ${tbl(["Columna","Depende de","¿2FN?"],[["costo","empleado + proyecto","✅ completa"],["proyecto","solo num_proyecto","❌ parcial"]])}
+   <p>Resultado: <code>Proyecto(num_proyecto, proyecto)</code> + <code>ProyectoAsignado(num_empleado, num_proyecto, costo)</code>.</p>
+   ${box("info","Revisa el requisito","<p>Las <b>horas</b> parecían depender solo del artista, pero el requisito decía «las horas que participa cada artista <b>en cada evento</b>». Van en la tabla intermedia <code>EventoArtista</code>.</p>")}`},
+  {k:"3FN", t:"Tercera forma normal: quita las transitivas", h:`
+   ${box("acc","Regla","<p>Está en 2FN y ninguna columna no clave depende de <b>otra no clave</b>. Todo depende solo de la clave.</p>")}
+   <div class="cols">${box("bad","Antes","<p><code>Evento(id_evento, nombre_evento, id_sede, nombre_sede, ciudad)</code><br>La ciudad depende de la <b>sede</b>, no del evento.</p>")}
+   ${box("ok","Después","<p><code>Sede(id_sede, nombre_sede, ciudad)</code><br><code>Evento(id_evento, nombre_evento, id_sede)</code></p>")}</div>
+   ${box("info","Con la 3FN es suficiente","<p>En la vida real y en el curso se llega hasta la 3FN. BCNF, 4FN y 5FN solo para reconocerlas: no abuses, porque cada división obliga a más JOIN.</p>")}`},
+  {k:"Método", t:"Cómo se hace en clase", h:`
+   <ol><li>Copia la tabla original en <b>Excel</b>, una pestaña por forma normal.</li><li><b>1FN:</b> una fila por valor; separa columnas mezcladas. Está bien que haya repetidos.</li><li>Marca la <b>clave</b>. ¿Es compuesta?</li><li><b>2FN:</b> ¿cada no clave depende de toda la clave? Si no, sácala a su tabla y borra duplicados.</li><li><b>3FN:</b> ¿algún no clave depende de otro no clave? Tabla nueva con ese determinante y FK en la original.</li><li>Lee otra vez el <b>requisito</b>: ¿perdiste información?</li><li>Pásalo al modelo lógico.</li></ol>
+   ${tbl(["Forma","Ataca"],[["BCNF","Todo determinante debe ser clave"],["4FN","Dos listas independientes en la misma tabla"],["5FN","Tablas que se reconstruyen con JOIN sin perder filas"]])}`},
+
+  {k:"Ejercicio resuelto", t:"Eventos y artistas, paso a paso", h:`
+   <p><b>Tabla original:</b> <code>(id_evento, nombre_evento, id_sede, nombre_sede, ciudad, artistas: «id, nombre, horas»)</code></p>
+   ${steps([["1FN · valores atómicos","Separa la columna mezclada de artistas en <code>id_artista</code>, <code>nombre_artista</code>, <code>horas</code>, con <b>una fila por artista</b>. Los repetidos están bien por ahora."],["Marca la clave","La clave queda compuesta: <code>(id_evento, id_artista)</code>."],["2FN · dependencias parciales","<code>nombre_evento</code>, <code>id_sede</code> dependen solo de <code>id_evento</code> → tabla <b>Evento</b>. <code>nombre_artista</code> depende solo de <code>id_artista</code> → tabla <b>Artista</b>."],["Lee el requisito","«Las horas que participa cada artista <b>en cada evento</b>»: <code>horas</code> depende de las dos → se queda en <b>EventoArtista</b>."],["3FN · dependencias transitivas","En Evento, <code>ciudad</code> depende de <code>id_sede</code>, no del evento → tabla <b>Sede(id_sede, nombre_sede, ciudad)</b> y en Evento queda solo la FK."]])}
+   ${box("ok","Resultado","<p><code>Evento(id_evento, nombre_evento, id_sede)</code> · <code>Sede(id_sede, nombre_sede, ciudad)</code> · <code>Artista(id_artista, nombre_artista)</code> · <code>EventoArtista(id_evento, id_artista, horas)</code>.</p>")}`},
+  {k:"Vida real", t:"Soft delete y diferencias entre profes", h:`
+   ${box("an","Soft delete","<p>Si borras físicamente a un profesor jubilado, afectas sus notas y alumnos. Lo correcto es una columna <code>activo BOOLEAN</code> que pasa a <code>FALSE</code>: desaparece del sistema, pero su historial sigue para auditorías.</p>")}
+   ${tbl(["Tema","Tutora (califica)","Masterclass"],[["Multivaluados","Siempre tabla nueva","Prefiere <code>telefono_fijo</code> + <code>telefono_movil</code>"],["Geografía","—","Jerarquía <code>Pais → Departamento → Ciudad</code>, nunca mezclada con datos personales"]])}
+   ${box("acc","Qué hacer","<p>En tus labs y el proyecto, sigue a la <b>tutora</b>, porque ella califica.</p>")}`},
+  ],
+  traps:["Las formas van <b>en orden</b>: no hay 2FN sin 1FN.", "<code>telefono1</code>, <code>telefono2</code> <b>no</b> es 1FN: es un grupo repetitivo.", "<b>Parcial</b> = depende de parte de la clave (2FN). <b>Transitiva</b> = depende de otro no clave (3FN).", "Una tabla con PK de una sola columna <b>ya está en 2FN</b>.", "No muevas una columna sin leer el <b>requisito</b>: las horas van con evento + artista.", "Se llega hasta la <b>3FN</b>; no abuses."],
+  self:[["Define normalización y 3 beneficios", "Proceso de aplicar formas normales; reduce redundancia, asegura consistencia y mejora la flexibilidad."], ["Da un ejemplo de anomalía de inserción", "No poder registrar un profesor hasta que alguien tome su materia."], ["¿Por qué PK simple = 2FN?", "No hay «parte» de la clave de la cual depender."], ["Parcial vs transitiva", "Parcial: de parte de la clave. Transitiva: de otro no clave."], ["Evento(id_evento, id_sede, ciudad): ¿qué falla?", "La 3FN: ciudad depende de la sede → tabla Sede."], ["¿Qué ataca la 4FN?", "Dos listas independientes en la misma tabla."]],
+  quiz:[
+   {q:"Una tabla tiene las columnas telefono1, telefono2 y telefono3. ¿Qué forma normal incumple?", a:"La 1FN, porque es un grupo repetitivo", w:["La 2FN, porque hay una dependencia parcial","La 3FN, porque hay una dependencia transitiva","Ninguna, porque cada celda es atómica"], ex:"Cada celda es atómica, pero las tres columnas repiten lo mismo: eso es un grupo repetitivo y rompe la 1FN.", hint:"Mira las columnas, no las celdas: ¿qué pasa con el cuarto teléfono?"},
+   {q:"En Evento(id_evento, id_sede, ciudad), la ciudad depende de la sede. ¿Qué dependencia es?", a:"Transitiva, y se arregla en la 3FN", w:["Parcial, y se arregla en la 2FN","Multivaluada, y se arregla en la 4FN","Funcional completa, ya está bien"], ex:"id_evento → id_sede → ciudad: la ciudad llega pasando por otra columna no clave.", hint:"¿La ciudad depende de la clave o de otra columna que no es clave?"},
+   {q:"Una tabla con PK de una sola columna que ya está en 1FN…", a:"Está automáticamente en 2FN", w:["Está automáticamente en 3FN","Siempre tiene dependencias parciales","Necesita una clave compuesta"], ex:"La dependencia parcial solo existe con claves compuestas: no hay «parte» de una clave de una sola columna.", hint:"¿De qué «parte» de la clave podría depender algo?"},
+   {q:"Cambias el nombre de un departamento y te toca editarlo en 3.000 filas. ¿Qué anomalía es?", a:"De actualización", w:["De inserción","De borrado","De concurrencia"], ex:"El mismo dato repetido obliga a cambiarlo en muchos lugares; si se te pasa uno, queda inconsistente.", hint:"¿Estás agregando, borrando o cambiando algo?"},
+   {q:"¿Hasta qué forma normal se suele llegar en la vida real y en el curso?", a:"Hasta la tercera forma normal", w:["Hasta la forma normal de Boyce-Codd","Hasta la quinta forma normal","Hasta la primera forma normal"], ex:"La 3FN quita casi toda la redundancia. Ir más allá complica el modelo y obliga a muchos JOIN.", hint:"Piensa en el equilibrio entre redundancia y cantidad de JOIN."},
+  ]},
+
+{ id:"m5", s:"DDL", n:"05", name:"SQL: estructura (DDL)", week:"Semanas 3 y 4",
+  desc:"Las familias de SQL, los 5 comandos DDL, CREATE TABLE con restricciones y diferencias MySQL–PostgreSQL.",
+  slides:[
+  {t:"SQL: la estructura", cover:true, h:`<p class="lead">El modelo físico: las tablas creadas en el motor. Con DDL defines cómo es cada tabla, en qué orden se crean y qué reglas cumplen sus columnas.</p><div class="chips"><span class="chip">DDL · DML · DQL · TCL</span><span class="chip">CREATE · ALTER · DROP</span><span class="chip">restricciones</span><span class="chip">MySQL vs PostgreSQL</span></div>`},
+  {k:"Mapa", t:"Las 4 familias de SQL", h:`
+   ${tbl(["Familia","Pregunta","Comandos","Cambia"],[
+    ["<b>DDL</b>","¿Cómo es la tabla?","<code>CREATE</code> <code>ALTER</code> <code>DROP</code> <code>TRUNCATE</code> <code>RENAME</code>","la estructura"],
+    ["<b>DML</b>","¿Qué filas tiene?","<code>INSERT</code> <code>UPDATE</code> <code>DELETE</code>","el contenido"],
+    ["<b>DQL</b>","¿Qué quiero ver?","<code>SELECT</code>","nada, solo lee"],
+    ["<b>TCL</b>","¿Guardo o deshago?","<code>COMMIT</code> <code>ROLLBACK</code> <code>SAVEPOINT</code>","confirma o revierte"]])}
+   ${box("info","Y DCL","<p><code>GRANT</code> y <code>REVOKE</code> dan y quitan permisos, como el usuario que creaste en la semana 1.</p>")}`},
+  {k:"DDL", t:"Los 5 comandos DDL", h:`${sql(`
+CREATE DATABASE tienda;
+CREATE TABLE cliente (id_cliente INT PRIMARY KEY);
+ALTER TABLE cliente ADD COLUMN telefono VARCHAR(15);
+RENAME TABLE cliente TO cliente_data;          -- MySQL
+ALTER TABLE cliente RENAME TO cliente_data;    -- PostgreSQL
+TRUNCATE TABLE cliente;                        -- vacía, la tabla sigue
+DROP TABLE cliente;                            -- desaparece todo`)}
+   ${tbl(["Comando","Familia","Borra","¿La tabla sigue?","¿WHERE?"],[["<code>DELETE … WHERE</code>","DML","las filas que cumplan","✅","✅"],["<code>TRUNCATE</code>","DDL","todas las filas","✅","❌"],["<code>DROP</code>","DDL","tabla y datos","❌","❌"]])}`},
+  {k:"Modelo físico", t:"CREATE TABLE con restricciones", h:`${sql(`
+CREATE TABLE producto (
+  id_producto  SERIAL PRIMARY KEY,           -- INT AUTO_INCREMENT en MySQL
+  nombre       VARCHAR(60) NOT NULL,
+  precio       NUMERIC(10,2) NOT NULL CHECK (precio > 0),
+  stock        INT NOT NULL DEFAULT 0,
+  id_categoria INT NOT NULL,                 -- la FK es INT aunque el padre sea SERIAL
+  CONSTRAINT fk_producto_categoria
+    FOREIGN KEY (id_categoria) REFERENCES categoria(id_categoria)
+);`)}
+   <div class="cols">${box("acc","La PK ya trae todo","<p>Es única y no nula: no escribas <code>PRIMARY KEY NOT NULL UNIQUE</code>.</p>")}
+   ${box("info","DEFAULT vs CHECK","<p><code>DEFAULT</code> <b>pone</b> un valor si no mandas nada. <code>CHECK</code> <b>revisa</b> que el valor cumpla y rechaza la fila si no.</p>")}</div>`},
+  {k:"Orden", t:"Primero los padres, después los hijos", h:`
+   <ol><li><code>CREATE DATABASE restaurante;</code></li><li><code>USE restaurante;</code> (en pgAdmin: abre el Query Tool sobre esa base)</li><li>Crea las <b>tablas fuertes</b>, las que no tienen FK.</li><li>Crea las tablas con FK, que apuntan a las que ya existen.</li><li>Inserta datos: primero en los padres, luego en los hijos.</li><li>Comprueba con <code>SELECT</code>.</li></ol>
+   ${box("bad","Error 1046: No database selected","<p>Ejecutaste <code>CREATE TABLE</code> sin decir en qué base. Arreglo: <code>USE restaurante;</code> o <i>Set as Default Schema</i>.</p>")}
+   ${box("acc","1:1 en el físico","<p>FK + <code>UNIQUE</code>: <code>id_venta INT NOT NULL UNIQUE</code>.</p>")}`},
+  {k:"ALTER", t:"Cambiar lo que ya existe", h:`
+   ${tbl(["Quiero…","MySQL","PostgreSQL"],[
+    ["Cambiar el tipo","<code>MODIFY col VARCHAR(100)</code>","<code>ALTER COLUMN col TYPE VARCHAR(100)</code>"],
+    ["Poner un DEFAULT","<code>MODIFY col VARCHAR(100) DEFAULT 'x'</code>","<code>ALTER COLUMN col SET DEFAULT 'x'</code>"],
+    ["Prohibir nulos","<code>MODIFY col VARCHAR(50) NOT NULL</code>","<code>ALTER COLUMN col SET NOT NULL</code>"],
+    ["Agregar columna","<code>ADD COLUMN color VARCHAR(20) AFTER stock</code>","<code>ADD COLUMN color VARCHAR(20)</code> (va al final)"]])}
+   ${box("bad","Dos errores de clase","<p>MySQL: <code>TEXT</code> no acepta <code>DEFAULT</code>. PostgreSQL: <code>MODIFY</code>, <code>AFTER</code> y <code>DESCRIBE</code> no existen.</p>")}`},
+  {k:"Motores", t:"MySQL vs PostgreSQL", h:`
+   ${tbl(["MySQL (clase)","PostgreSQL (tu motor)"],[
+    ["<code>INT AUTO_INCREMENT</code>","<code>SERIAL</code>"],["<code>TINYINT(1)</code>","<code>BOOLEAN</code>"],["<code>DATETIME</code>","<code>TIMESTAMP</code>"],
+    ["<code>\"texto\"</code> o <code>'texto'</code>","solo <code>'texto'</code>: las comillas dobles son nombres de columna"],
+    ["<code>USE base;</code>","Query Tool sobre la base"],["<code>DESCRIBE t;</code>","<code>\\d t</code> o <code>information_schema.columns</code>"],
+    ["Reverse Engineer (Ctrl + R)","ERD For Database"]])}`},
+
+  {k:"Caso de la masterclass", t:"Restaurante: una tabla con 3 FK", h:`${sql(`
+CREATE TABLE facturas (
+  id_factura     INT PRIMARY KEY AUTO_INCREMENT,
+  codigo_factura VARCHAR(20) NOT NULL UNIQUE,
+  fecha_factura  DATE NOT NULL,
+  id_cliente     INT NOT NULL,
+  id_mesero      INT NOT NULL,
+  id_mesa        INT NOT NULL,
+  CONSTRAINT fk_factura_cliente FOREIGN KEY (id_cliente) REFERENCES clientes(id_cliente),
+  CONSTRAINT fk_factura_mesero  FOREIGN KEY (id_mesero)  REFERENCES meseros(id_mesero),
+  CONSTRAINT fk_factura_mesa    FOREIGN KEY (id_mesa)    REFERENCES mesas(id_mesa)
+);`, "MySQL Workbench · restaurante.sql")}
+   ${box("info","Ejercicio pendiente","<p><code>detalle_factura</code>: N:M entre facturas y productos, con <code>cantidad</code>, el cocinero que lo preparó y PK compuesta <code>PRIMARY KEY (id_factura, id_producto)</code>.</p>")}`},
+  {k:"Documentar", t:"Ingeniería inversa y diccionario de datos", h:`
+   <div class="cols">${box("ok","Workbench","<p><b>Reverse Engineer</b> (<kbd>Ctrl</kbd>+<kbd>R</kbd>) dibuja el diagrama EER de lo que creaste. Con el plugin del profe: <b>Tools → Catalog → Generate HTML Data Dictionary</b>.</p>")}
+   ${box("info","pgAdmin (tu motor)","<p>Clic derecho sobre la base → <b>ERD For Database</b>. La estructura de una tabla, sin <code>DESCRIBE</code>:</p>")}</div>
+   ${sql(`
+SELECT column_name, data_type, is_nullable, column_default
+FROM information_schema.columns
+WHERE table_name = 'producto';`, "pgAdmin · Query Tool")}
+   ${box("acc","Trucos de pgAdmin","<p>Selecciona el bloque antes de <kbd>F5</kbd> (si no, ejecuta todo el editor). Para empezar limpio: <code>DROP TABLE IF EXISTS producto CASCADE;</code></p>")}`},
+  ],
+  traps:["DDL = estructura · DML = filas · <b>DQL = SELECT</b> · TCL = COMMIT/ROLLBACK.", "Crea primero las <b>tablas fuertes</b>.", "<code>No database selected</code> → falta <code>USE</code>.", "La PK ya es única y no nula: no le pongas <code>NOT NULL UNIQUE</code>.", "FK hacia un <code>SERIAL</code> → la FK es <b>INT</b>.", "<code>DEFAULT</code> rellena, <code>CHECK</code> valida. En MySQL <code>TEXT</code> no acepta DEFAULT.", "PostgreSQL: no hay <code>MODIFY</code>, <code>AFTER</code> ni <code>DESCRIBE</code>."],
+  self:[["Las 4 familias de SQL y un comando de cada una", "DDL CREATE · DML INSERT · DQL SELECT · TCL COMMIT."], ["¿Por qué falla crear factura antes que venta?", "La FK apunta a una tabla que todavía no existe."], ["¿Cómo haces 1:1 en el físico?", "FK + UNIQUE."], ["DEFAULT en una columna existente, en PostgreSQL", "ALTER TABLE t ALTER COLUMN c SET DEFAULT 'x';"], ["DROP vs TRUNCATE", "DROP borra la tabla; TRUNCATE la deja vacía."], ["¿Cómo ves el diagrama en pgAdmin?", "Clic derecho sobre la base → ERD For Database."]],
+  quiz:[
+   {q:"¿Qué hace TRUNCATE TABLE cliente?", a:"Borra todas las filas y deja la tabla vacía", w:["Borra la tabla y todos sus datos","Borra las filas que cumplan un WHERE","Borra solo la estructura de la tabla"], ex:"TRUNCATE es DDL: vacía la tabla de golpe, pero la tabla sigue existiendo. DROP la desaparece.", hint:"Después de ejecutarlo, ¿puedes hacer INSERT en esa tabla?"},
+   {q:"¿A qué familia de SQL pertenece DELETE?", a:"DML, porque trabaja con las filas", w:["DDL, porque borra información","DQL, porque usa un WHERE","TCL, porque se puede deshacer"], ex:"DELETE cambia el contenido (filas), no la estructura. Por eso es DML y lleva WHERE.", hint:"¿Cambia cómo es la tabla o qué tiene?"},
+   {q:"El padre usa id_categoria SERIAL. ¿Qué tipo lleva la FK en producto?", a:"INT", w:["SERIAL","BIGSERIAL","VARCHAR"], ex:"La hija solo guarda el número del padre; no lo genera. Por eso es INT.", hint:"¿Quién genera el número: el padre o el hijo?"},
+   {q:"Sale el error «No database selected». ¿Qué falta?", a:"Indicar la base con USE antes del CREATE TABLE", w:["Crear primero las tablas padre","Poner PRIMARY KEY en todas las tablas","Darle permisos al usuario con GRANT"], ex:"El motor no sabe en qué base crear la tabla. En pgAdmin se abre el Query Tool sobre la base correcta.", hint:"El mensaje habla de la base, no de las tablas."},
+   {q:"¿Cuál es la diferencia entre DEFAULT y CHECK?", a:"DEFAULT pone un valor; CHECK valida el que llega", w:["DEFAULT valida el valor; CHECK lo pone","Los dos ponen un valor si no se envía","Los dos rechazan la fila si no cumple"], ex:"DEFAULT rellena cuando omites la columna. CHECK revisa una condición y rechaza la fila si no se cumple.", hint:"Uno actúa cuando no mandas nada; el otro cuando mandas algo."},
+  ]},
+
+{ id:"m6", s:"DML y consultas", n:"06", name:"SQL: datos (DML, DQL y TCL)", week:"Semana 4",
+  desc:"INSERT, UPDATE y DELETE sin sustos, SELECT con WHERE y sus operadores, NULL y transacciones.",
+  slides:[
+  {t:"SQL: los datos", cover:true, h:`<p class="lead">Con la estructura lista, toca llenarla y consultarla. DML para meter y cambiar filas, DQL para leerlas y TCL para confirmar o deshacer.</p><div class="chips"><span class="chip">INSERT</span><span class="chip">UPDATE · DELETE</span><span class="chip">SELECT · WHERE</span><span class="chip">IS NULL</span><span class="chip">COMMIT · ROLLBACK</span></div>`},
+  {k:"DML", t:"INSERT y sus reglas", h:`${sql(`
+-- sin el id: lo pone SERIAL / AUTO_INCREMENT
+INSERT INTO categoria (nombre_categoria, descripcion)
+VALUES ('Anillos de plata', 'Materiales');
+
+-- varias filas de una vez
+INSERT INTO categoria (nombre_categoria) VALUES ('Collares'), ('Pulseras');`)}
+   <ol><li>Mismo número de columnas y de valores, en el mismo orden.</li><li>Texto y fechas entre comillas simples: <code>'2026-11-17'</code> (año-mes-día).</li><li>La FK debe existir antes en el padre.</li><li>El <code>DEFAULT</code> solo entra si <b>omites</b> la columna. Si mandas <code>NULL</code>, se guarda <code>NULL</code>.</li></ol>`},
+  {k:"DML", t:"UPDATE y DELETE, siempre con WHERE", h:`${sql(`
+UPDATE producto SET precio = 250000 WHERE id_producto = 2;
+DELETE FROM producto WHERE id_producto = 1;
+DELETE FROM producto;   -- sin WHERE: borra TODAS las filas`)}
+   ${box("bad","El susto clásico","<p><code>UPDATE</code> o <code>DELETE</code> sin <code>WHERE</code> afectan toda la tabla. La practitioner lo hizo a propósito en clase para que lo vieran.</p>")}
+   ${box("an","Como en contabilidad","<p>En la vida real ni siquiera se borra: se marca <code>activo = FALSE</code> (soft delete), igual que se anula un comprobante.</p>")}`},
+  {k:"DQL", t:"SELECT y los operadores del WHERE", h:`${sql(`
+SELECT nombre, precio FROM producto WHERE precio > 100000;`)}
+   ${tbl(["Operador","Ejemplo"],[["<code>=</code> <code>&lt;&gt;</code> <code>&gt;</code> <code>&lt;=</code>","<code>WHERE stock = 0</code>"],["<code>BETWEEN a AND b</code> (incluye los extremos)","<code>WHERE precio BETWEEN 50 AND 100</code>"],["<code>IN (…)</code>","<code>WHERE id_seguro IN (1, 2, 3)</code>"],["<code>AND</code> <code>OR</code> <code>NOT</code>","<code>WHERE precio &gt; 50 AND stock &gt; 0</code>"],["<code>LIKE</code> con <code>%</code>","<code>WHERE nombre LIKE '%Luis%'</code>"],["<code>IS NULL</code>","<code>WHERE descripcion IS NULL</code>"]])}
+   <p>Lo que devuelve un <code>SELECT</code> es un <b>result set</b>: una tabla temporal que solo se muestra.</p>`},
+  {k:"Trampas", t:"NULL, comillas y LIKE", h:`
+   <div class="cols">${box("bad","= NULL nunca funciona","<p><code>WHERE descripcion = NULL</code> no devuelve nada. Con nulos se usa <code>IS NULL</code> o <code>IS NOT NULL</code>.</p>")}
+   ${box("bad","Comillas en PostgreSQL","<p><code>\"Aretes\"</code> con comillas dobles es un <b>nombre de columna</b>. El texto va en simples: <code>'Aretes'</code>.</p>")}</div>
+   ${tbl(["Patrón LIKE","Encuentra"],[["<code>'Luis%'</code>","empieza por Luis"],["<code>'%z'</code>","termina en z"],["<code>'%Luis%'</code>","contiene Luis en cualquier parte"]])}`},
+  {k:"TCL", t:"Transacciones: todo o nada", h:`${sql(`
+BEGIN;                                          -- START TRANSACTION en MySQL
+UPDATE producto SET stock = stock - 1 WHERE id_producto = 2;
+SAVEPOINT despues_del_stock;
+INSERT INTO venta (id_producto, cantidad) VALUES (2, 1);
+ROLLBACK TO despues_del_stock;                  -- deshace solo el INSERT
+COMMIT;                                         -- confirma lo que quedó`)}
+   ${tbl(["Comando","Qué hace"],[["<code>COMMIT</code>","Confirma: los cambios ya son permanentes"],["<code>ROLLBACK</code>","Deshace todo lo no confirmado"],["<code>SAVEPOINT</code>","Marca un punto para volver con <code>ROLLBACK TO</code>"]])}
+   ${box("info","Autocommit","<p>Workbench y pgAdmin confirman cada sentencia sola si no abres una transacción.</p>")}`},
+
+  {k:"Ejemplo", t:"Del enunciado a la consulta", h:`
+   <p><b>Lab 4:</b> «pacientes entre 30 y 50 años», «citas no concluidas», «medicamentos entre 50 y 100».</p>
+   ${sql(`
+SELECT nombre, edad FROM pacientes WHERE edad BETWEEN 30 AND 50;
+SELECT * FROM citas WHERE concluida = FALSE;
+SELECT nombre, precio FROM medicamentos WHERE precio BETWEEN 50 AND 100;
+ALTER TABLE pacientes ADD COLUMN email VARCHAR(100);`, "pgAdmin · hospital.sql")}
+   ${box("info","Cómo traducir","<p>«entre» → <code>BETWEEN</code> · «no concluidas» → <code>= FALSE</code> · «agregar el email» → es estructura, así que <code>ALTER TABLE</code> (DDL), no un <code>UPDATE</code>.</p>")}`},
+  ],
+  traps:["Columnas y valores del <code>INSERT</code>: <b>misma cantidad y orden</b>.", "El <code>DEFAULT</code> no reemplaza un <code>NULL</code> que tú mandaste.", "<code>DELETE</code>/<code>UPDATE</code> <b>sin WHERE</b> = toda la tabla.", "<code>= NULL</code> no funciona: <code>IS NULL</code>.", "PostgreSQL: comillas <b>simples</b> para texto.", "<code>BETWEEN</code> incluye los extremos."],
+  self:[["¿Qué guarda el motor si mandas NULL a una columna con DEFAULT?", "NULL."], ["DELETE FROM t; vs TRUNCATE TABLE t;", "Los dos vacían; DELETE es DML (fila por fila), TRUNCATE es DDL."], ["Escribe un SELECT con IS NULL", "SELECT * FROM categoria WHERE descripcion IS NULL;"], ["¿Para qué SAVEPOINT?", "Para volver a ese punto con ROLLBACK TO."], ["¿Qué es un result set?", "La tabla temporal que devuelve un SELECT."], ["«Agregar el email a pacientes» ¿es DML o DDL?", "DDL: ALTER TABLE … ADD COLUMN."]],
+  quiz:[
+   {q:"La columna descripcion tiene DEFAULT 'Sin categoría' y haces INSERT mandando NULL en ella. ¿Qué se guarda?", a:"NULL, porque lo mandaste explícito", w:["'Sin categoría', porque es el valor por defecto","Un error, porque la columna tiene DEFAULT","Una cadena vacía en lugar del NULL"], ex:"El DEFAULT solo entra cuando omites la columna. Si mandas NULL a propósito, se guarda NULL (para impedirlo: NOT NULL).", hint:"¿Omitiste la columna o le mandaste algo?"},
+   {q:"¿Cuál consulta encuentra los productos sin descripción?", a:"WHERE descripcion IS NULL", w:["WHERE descripcion = NULL","WHERE descripcion = ''","WHERE descripcion LIKE NULL"], ex:"NULL no es un valor que se compare con =. Se pregunta con IS NULL.", hint:"NULL no es igual a nada, ni siquiera a otro NULL."},
+   {q:"¿Qué hace DELETE FROM producto; sin WHERE?", a:"Borra todas las filas y la tabla sigue", w:["Borra la tabla completa del motor","Da error porque falta el WHERE","Borra solo la última fila insertada"], ex:"Sin filtro, todas las filas cumplen la condición. La tabla queda vacía pero existe.", hint:"Sin WHERE, ¿qué filas quedan por fuera del filtro?"},
+   {q:"WHERE precio BETWEEN 50 AND 100 incluye un producto de precio 100?", a:"Sí, BETWEEN incluye los dos extremos", w:["No, BETWEEN excluye los extremos","Solo si el precio es entero","Solo si se escribe con >= y <="], ex:"BETWEEN a AND b equivale a >= a AND <= b.", hint:"Piensa en «entre 50 y 100, ambos incluidos»."},
+   {q:"En una transacción, ¿para qué sirve SAVEPOINT?", a:"Para volver a ese punto con ROLLBACK TO", w:["Para confirmar los cambios hasta ese punto","Para guardar una copia de la tabla","Para cerrar la transacción abierta"], ex:"Marca un punto intermedio: ROLLBACK TO deshace solo lo que vino después.", hint:"Es como un punto de guardado en un juego."},
+  ]},
+
+{ id:"m7", s:"Agregación", n:"07", name:"Consultas con agregación", week:"Semana 5",
+  desc:"COUNT, SUM y AVG, GROUP BY, HAVING frente a WHERE, ORDER BY con LIMIT, CASE y subconsultas.",
+  slides:[
+  {t:"Consultas con agregación", cover:true, h:`<p class="lead">Preguntas de gerente: cuántos médicos hay por especialidad, qué departamento gasta más que el promedio, en qué rango de edad están los pacientes. Todo con la base del hospital.</p><div class="chips"><span class="chip">COUNT · SUM · AVG</span><span class="chip">GROUP BY</span><span class="chip">HAVING</span><span class="chip">LIMIT</span><span class="chip">CASE</span><span class="chip">subconsultas</span></div>`},
+  {k:"Agregación", t:"Funciones que resumen", h:`${sql(`
+SELECT MAX(presupuesto)            AS maximo,
+       MIN(presupuesto)            AS minimo,
+       ROUND(AVG(presupuesto), 2)  AS promedio,
+       SUM(presupuesto)            AS total,
+       COUNT(*)                    AS departamentos
+FROM departamentos;`)}
+   ${box("info","AS","<p><code>AS</code> le pone un nombre (alias) a la columna del resultado. Ese alias se puede usar en <code>ORDER BY</code>.</p>")}`},
+  {k:"GROUP BY", t:"Un resultado por grupo", h:`${sql(`
+SELECT id_departamento, COUNT(*) AS total_medicos
+FROM medicos
+GROUP BY id_departamento
+ORDER BY total_medicos DESC;`)}
+   ${tbl(["id_departamento","total_medicos"],[["2","5"],["1","3"],["4","1"]])}
+   ${box("an","Como una tabla dinámica","<p><code>GROUP BY</code> hace lo mismo que una tabla dinámica de Excel: agrupa las filas por un campo y resume cada grupo con un conteo o una suma.</p>")}`},
+  {k:"HAVING", t:"WHERE filtra filas, HAVING filtra grupos", h:`${sql(`
+SELECT especialidad_id, COUNT(*) AS total_medicos
+FROM medicos
+WHERE anio_experiencia > 10       -- 1. filtra filas
+GROUP BY especialidad_id          -- 2. agrupa
+HAVING COUNT(*) > 1;              -- 3. filtra grupos`)}
+   ${tbl(["Cláusula","Actúa sobre","¿Acepta COUNT(*)?"],[["<code>WHERE</code>","cada fila, antes de agrupar","❌"],["<code>HAVING</code>","cada grupo, después de agrupar","✅"]])}
+   ${box("acc","Orden en que se escribe","<p><code>SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT</code></p>")}`},
+  {k:"Top N", t:"ORDER BY con LIMIT", h:`${sql(`
+-- el paciente con más citas
+SELECT id_paciente, COUNT(*) AS total_citas
+FROM citas
+GROUP BY id_paciente
+ORDER BY total_citas DESC
+LIMIT 1;
+
+-- los dos departamentos con menor presupuesto
+SELECT nombre, presupuesto FROM departamentos
+ORDER BY presupuesto ASC, nombre ASC
+LIMIT 2;`)}
+   ${box("info","Desempate","<p>El segundo criterio del <code>ORDER BY</code> (<code>nombre ASC</code>) decide el orden cuando dos filas empatan en el primero.</p>")}`},
+  {k:"CASE", t:"Clasificar con CASE", h:`${sql(`
+SELECT CASE
+         WHEN edad BETWEEN 0 AND 18  THEN '0-18 años'
+         WHEN edad BETWEEN 19 AND 35 THEN '19-35 años'
+         WHEN edad BETWEEN 36 AND 60 THEN '36-60 años'
+         ELSE 'Más de 60 años'
+       END AS rango_edad,
+       COUNT(*) AS total_pacientes
+FROM pacientes
+GROUP BY rango_edad;`)}
+   ${box("an","Como un SI anidado","<p><code>CASE</code> funciona como <code>=SI()</code> anidado en Excel: revisa las condiciones en orden y devuelve la primera que se cumpla. El <code>ELSE</code> recoge el resto.</p>")}`},
+  {k:"Subconsultas", t:"Una consulta dentro de otra", h:`${sql(`
+-- departamentos que gastan más que el promedio
+SELECT nombre, presupuesto
+FROM departamentos
+WHERE presupuesto > (SELECT AVG(presupuesto) FROM departamentos);
+
+-- porcentaje de pacientes con el seguro 2
+SELECT ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM pacientes), 2) AS porcentaje
+FROM pacientes
+WHERE id_seguro = 2;`)}
+   ${box("bad","¿Por qué no WHERE presupuesto > AVG(presupuesto)?","<p>Las funciones de agregación no van en el <code>WHERE</code>: el promedio se calcula sobre toda la tabla, así que se pide aparte, en la subconsulta.</p>")}
+   ${box("info","El 100.0","<p>Multiplicar por <code>100.0</code> (con decimal) evita la división entera que daría 0.</p>")}`},
+
+  {k:"Filtros", t:"IN, LIKE y fechas", h:`${sql(`
+-- edad entre 25 y 50 y seguro 1, 2 o 3, de mayor a menor
+SELECT id_paciente, nombre, edad, id_seguro
+FROM pacientes
+WHERE edad BETWEEN 25 AND 50
+  AND id_seguro IN (1, 2, 3)
+ORDER BY edad DESC;
+
+-- citas de 2024
+SELECT COUNT(*) AS total_citas_2024
+FROM citas
+WHERE fecha_hora BETWEEN '2024-01-01 00:00:00' AND '2024-12-31 23:59:59';
+
+-- médicos que se llaman Luis o terminan en z
+SELECT id_medico, nombre FROM medicos
+WHERE nombre LIKE '%Luis%' OR nombre LIKE '%z';`, "pgAdmin · lab5.sql")}
+   ${box("acc","Fechas con hora","<p>Si la columna guarda hora, el último día va hasta <code>23:59:59</code>; si no, se pierden las citas del 31 de diciembre después de las 00:00.</p>")}`},
+  ],
+  traps:["<code>WHERE</code> filtra filas; <code>HAVING</code> filtra grupos.", "Las funciones de agregación <b>no van en el WHERE</b>: usa una subconsulta.", "Orden: <code>WHERE → GROUP BY → HAVING → ORDER BY → LIMIT</code>.", "Top 1 = <code>ORDER BY … DESC LIMIT 1</code>.", "Un <code>CASE</code> sin <code>ELSE</code> devuelve <code>NULL</code> en lo que no encaja.", "Para porcentajes multiplica por <code>100.0</code>, no por 100."],
+  self:[["¿Dónde va COUNT(*) > 1?", "En el HAVING."], ["¿Cómo sacas el paciente con más citas?", "GROUP BY id_paciente ORDER BY total DESC LIMIT 1."], ["Departamentos sobre el promedio", "WHERE presupuesto > (SELECT AVG(presupuesto) FROM departamentos)."], ["¿Para qué sirve AS?", "Pone un alias a la columna del resultado."], ["¿Qué hace CASE sin ELSE?", "Devuelve NULL en lo que no encaja."], ["Orden de las cláusulas", "SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT."]],
+  quiz:[
+   {q:"Quieres solo las especialidades con más de un médico. ¿Dónde va COUNT(*) > 1?", a:"En el HAVING, después del GROUP BY", w:["En el WHERE, antes del GROUP BY","En el SELECT, junto al alias","En el ORDER BY, antes del LIMIT"], ex:"WHERE filtra filas antes de agrupar y no acepta funciones de agregación. HAVING filtra los grupos ya contados.", hint:"¿El conteo existe antes o después de agrupar?"},
+   {q:"¿Cómo obtienes el paciente con más citas?", a:"GROUP BY, ORDER BY total DESC y LIMIT 1", w:["GROUP BY, ORDER BY total ASC y LIMIT 1","MAX(id_paciente) con un GROUP BY","WHERE COUNT(*) = MAX(COUNT(*))"], ex:"Se cuentan las citas por paciente, se ordena de mayor a menor y se toma la primera fila.", hint:"Ordena para que el mayor quede arriba."},
+   {q:"¿Por qué falla WHERE presupuesto > AVG(presupuesto)?", a:"El WHERE no acepta funciones de agregación", w:["AVG solo funciona con GROUP BY","Falta poner un alias al AVG","Hay que usar HAVING en vez de WHERE"], ex:"El promedio se calcula sobre todas las filas. Se resuelve con una subconsulta: (SELECT AVG(presupuesto) FROM departamentos).", hint:"El WHERE revisa fila por fila; el promedio necesita todas las filas."},
+   {q:"En un CASE, ¿qué devuelve una fila que no cumple ningún WHEN y no hay ELSE?", a:"NULL", w:["El valor del último WHEN","Un error de sintaxis","Una cadena vacía"], ex:"Sin ELSE, lo que no encaja en ningún WHEN queda en NULL. Por eso conviene poner un ELSE.", hint:"Si nadie responde, ¿qué valor representa «desconocido»?"},
+   {q:"¿En qué orden se escriben estas cláusulas?", a:"WHERE, GROUP BY, HAVING, ORDER BY", w:["GROUP BY, WHERE, HAVING, ORDER BY","WHERE, HAVING, GROUP BY, ORDER BY","WHERE, GROUP BY, ORDER BY, HAVING"], ex:"Se filtran filas, se agrupan, se filtran grupos y al final se ordena el resultado.", hint:"HAVING necesita que los grupos ya existan."},
+  ]},
+];
+
+const GLOS = [
+ ["Atributo","Una característica de una entidad; en el lógico, una columna.","m2"],
+ ["Atributo compuesto","Se divide en partes (nombre completo → nombre + apellido). En el lógico quedan solo las partes.","m2"],
+ ["Atributo derivado","Se calcula desde otro (edad desde fecha de nacimiento). No se guarda.","m2"],
+ ["Atributo multivaluado","Guarda varios valores a la vez (teléfonos). En el lógico se vuelve otra tabla.","m3"],
+ ["BCNF","Forma normal de Boyce-Codd: todo determinante debe ser clave.","m4"],
+ ["Cardinalidad","Cuántos de un lado se relacionan con cuántos del otro: 1:1, 1:N, N:M.","m2"],
+ ["CHECK","Restricción que valida una condición y rechaza la fila si no se cumple.","m5"],
+ ["Clave compuesta","PK formada por dos o más columnas.","m4"],
+ ["Clave foránea (FK)","Columna que apunta a la PK de otra tabla.","m1"],
+ ["Clave primaria (PK)","Identifica cada fila: única y no nula.","m1"],
+ ["COMMIT","Confirma una transacción: los cambios quedan permanentes.","m6"],
+ ["DDL","Lenguaje de definición: CREATE, ALTER, DROP, TRUNCATE, RENAME.","m5"],
+ ["DEFAULT","Valor que se guarda cuando se omite la columna en el INSERT.","m5"],
+ ["Dependencia funcional","A → B: conocer A te dice B.","m4"],
+ ["Dependencia parcial","Un no clave depende solo de una parte de la clave compuesta. La quita la 2FN.","m4"],
+ ["Dependencia transitiva","Un no clave depende de otro no clave. La quita la 3FN.","m4"],
+ ["DML","Lenguaje de manipulación: INSERT, UPDATE, DELETE.","m6"],
+ ["DQL","Lenguaje de consulta: SELECT.","m6"],
+ ["Entidad débil","Depende de otra para existir; si muere la fuerte, muere ella.","m2"],
+ ["Esquema","La estructura de la base: tablas, columnas, tipos y restricciones.","m1"],
+ ["GROUP BY","Agrupa filas por un campo para resumir cada grupo.","m7"],
+ ["HAVING","Filtra grupos después del GROUP BY; acepta funciones de agregación.","m7"],
+ ["Integridad referencial","La FK solo acepta valores que existen en la tabla padre.","m3"],
+ ["Metadatos","Datos sobre los datos, guardados en el catálogo del sistema.","m1"],
+ ["Normalización","Proceso de aplicar formas normales para quitar redundancia.","m4"],
+ ["Participación","Si la relación es opcional (0) o mandatoria (1).","m2"],
+ ["Redundancia","El mismo dato repetido en varios lugares; causa anomalías.","m4"],
+ ["Result set","La tabla temporal que devuelve un SELECT.","m6"],
+ ["ROLLBACK","Deshace los cambios no confirmados.","m6"],
+ ["SGBD","Sistema gestor de bases de datos: MySQL, PostgreSQL, SQL Server.","m1"],
+ ["Soft delete","Marcar un registro como inactivo en vez de borrarlo.","m1"],
+ ["Subconsulta","Un SELECT dentro de otro, por ejemplo para comparar con un promedio.","m7"],
+ ["Tabla intermedia","Resuelve una N:M con las dos FK.","m3"],
+ ["TCL","Control de transacciones: COMMIT, ROLLBACK, SAVEPOINT.","m6"],
+ ["Tupla","Una fila o registro.","m1"],
+ ["UNIQUE","Restricción que impide repetir un valor; en una FK crea una relación 1:1.","m3"],
+];
+
+
+
+/* ===================== estado y render ===================== */
+const PASS = .8;
+const $ = id => document.getElementById(id);
+const quizState = id => store.get("quiz:"+id,null);
+function slidesOf(m){
+  const out = m.slides.map(s=>({t:s.t, html: s.cover
+    ? `<div class="cover"><span class="big" aria-hidden="true">${m.n}</span><div class="kick">Módulo ${m.n} <span>·</span> ${m.week}</div><h2>${s.t}</h2>${s.h}</div>`
+    : `<div class="kick">${s.k}</div><h2>${s.t}</h2>${s.h}`}));
+  if(m.traps) out.push({t:"Trampas para el examen", html:`<div class="kick">Antes del quiz</div><h2>Trampas para el examen</h2><p class="lead">Lo que más se confunde en este tema.</p><div class="traps">${m.traps.map(t=>'<div><span>'+t+'</span></div>').join("")}</div>`});
+  if(m.self) out.push({t:"Autoevaluación", html:`<div class="kick">Recuerdo activo</div><h2>Autoevaluación</h2><p class="lead">Responde en voz alta antes de voltear cada tarjeta.</p><div class="flips">${m.self.map((q,i)=>`<button class="flip" aria-pressed="false"><div class="in"><div class="fa"><small>PREGUNTA ${i+1}</small><span>${q[0]}</span><em>toca para ver la respuesta</em></div><div class="fb2"><small>RESPUESTA</small><div>${q[1]}</div></div></div></button>`).join("")}</div>`});
+  out.push({t:"Quiz", html:`<div class="kick">Quiz <span>·</span> módulo ${m.n}</div><h2>Comprueba lo que sabes</h2><p class="lead">Si fallas, recibes una pista y puedes volver a intentarlo. Solo cuenta el primer intento de cada pregunta. Se aprueba con 80 %.</p><div id="quiz"></div><div class="score" id="score" hidden></div>`});
+  return out;
+}
+function render_nav(active){
+  $("mnav").innerHTML = MODS.map(m=>`<a href="#${m.id}" class="${active===m.id?'on':''}">${m.n} ${m.s}</a>`).join("")+`<a href="#glosario" class="${active==='glosario'?'on':''}">Glosario</a>`;
+  const on=$("mnav").querySelector(".on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function typeTerm(lines){ $("hterm").innerHTML = lines.join("\n")+' <span class="cursor" aria-hidden="true"></span>'; }
+function render_home(){
+  let passed=0, slidesTotal=0, qTotal=0;
+  $("grid").innerHTML = MODS.map((m,i)=>{
+    const sl=slidesOf(m).length; slidesTotal+=sl; qTotal+=m.quiz.length;
+    const qs=quizState(m.id); const seen=store.get("seen:"+m.id,0);
+    let st='<span class="st-none">sin empezar</span>', pct=0;
+    if(qs){ const ok=qs.score/qs.total>=PASS; if(ok) passed++; pct=Math.round(qs.score/qs.total*100); st = ok?`<span class="st-ok">aprobado ${qs.score}/${qs.total}</span>`:`<span class="st-mid">${qs.score}/${qs.total} · repasar</span>`; }
+    else if(seen){ st='<span class="st-mid">en curso</span>'; pct=Math.min(95,Math.round(seen/sl*100)); }
+    return `<a class="tcard" href="#${m.id}" style="--i:${i}"><div class="th"><span>${COURSE.cardTag(m)}</span><span class="w">${m.week}</span></div><span class="num" aria-hidden="true">${m.n}</span>
+      <div class="tb"><h3>${m.name}</h3><p>${m.desc}</p><div class="mbar"><i style="width:${pct}%"></i></div>
+      <div class="rows"><div><span>diapositivas</span><span>${sl}</span></div><div><span>preguntas</span><span>${m.quiz.length}</span></div><div><span>estado</span>${st}</div></div></div></a>`;
+  }).join("") + `<a class="tcard" href="#glosario" style="--i:${MODS.length}"><div class="th"><span>${COURSE.glosTag}</span><span class="w">referencia</span></div><span class="num" aria-hidden="true">Aa</span><div class="tb"><h3>Glosario</h3><p>Todos los términos del curso con una línea de explicación y el módulo donde se ven. Con buscador.</p><div class="mbar"><i style="width:0"></i></div><div class="rows"><div><span>términos</span><span>${GLOS.length}</span></div><div><span>búsqueda</span><span>sí</span></div></div></div></a>`;
+  $("stats").innerHTML = [[MODS.length,"módulos"],[slidesTotal,"diapositivas"],[qTotal,"preguntas"],[passed+"/"+MODS.length,"aprobados"]].map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+  typeTerm(COURSE.term(passed, MODS.length));
+}
+
+let cur=null, idx=0, total=0, seenMax=0;
+function buildQuiz(m){
+  const host=$("quiz"); if(!host) return;
+  const order = shuffle(m.quiz.map((_,i)=>i));
+  const first = {}; let answered=0, right=0;
+  host.innerHTML = order.map((qi,n)=>{
+    const q=m.quiz[qi]; const opts=shuffle([q.a,...q.w]);
+    return `<div class="q" data-q="${qi}"><div class="qn">PREGUNTA ${n+1} DE ${m.quiz.length}</div><div class="qt">${q.q}</div>
+      <div class="opts">${opts.map((o,j)=>`<button class="opt" data-ok="${o===q.a?1:0}"><span class="L">${"ABCD"[j]}</span><span>${o}</span></button>`).join("")}</div><div class="fb" hidden></div></div>`;
+  }).join("") + `<button class="btn" id="retry" style="margin-top:6px">Barajar y repetir</button>`;
+  host.querySelectorAll(".q").forEach(qel=>{
+    const qi=+qel.dataset.q, q=m.quiz[qi], fb=qel.querySelector(".fb");
+    qel.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+      const ok=b.dataset.ok==="1";
+      if(!(qi in first)){ first[qi]=ok; answered++; if(ok) right++; }
+      fb.hidden=false;
+      if(ok){ b.classList.add("right"); qel.querySelectorAll(".opt").forEach(x=>x.disabled=true); fb.className="fb ok"; fb.innerHTML="<b>Correcto.</b> "+q.ex; }
+      else { b.classList.add("wrong"); b.disabled=true; fb.className="fb hint"; fb.innerHTML="<b>Pista:</b> "+q.hint; }
+      typeset(fb);
+      if(answered===m.quiz.length){
+        const sc=$("score"); sc.hidden=false; const ok2=right/m.quiz.length>=PASS;
+        const nextM = MODS[MODS.indexOf(m)+1];
+        sc.innerHTML=`<b>${right}/${m.quiz.length}</b><span>${ok2?"Aprobado.":"Repasa las diapositivas de lo que fallaste y vuelve a intentarlo."}</span>${ok2&&nextM?`<a class="btn primary" href="#${nextM.id}">Siguiente módulo ›</a>`:""}`;
+        store.set("quiz:"+m.id,{score:right,total:m.quiz.length});
+      }
+    }));
+  });
+  $("retry").addEventListener("click",()=>{ $("score").hidden=true; buildQuiz(m); typeset(host); });
+}
+function glosHtml(){
+  return `<div class="kick">Referencia</div><h2>Glosario</h2><label for="gq" class="mono" style="font-size:12px;color:var(--muted)">Buscar término</label>
+  <input id="gq" class="gsearch" type="search" placeholder="${COURSE.glosHint}" autocomplete="off"><div class="gl" id="gl"></div>`;
+}
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function renderGlos(f){
+  f=norm(f||"");
+  const items = GLOS.filter(g=>!f || norm(g[0]+" "+g[1]).includes(f));
+  $("gl").innerHTML = items.length ? items.map(g=>{const m=MODS.find(x=>x.id===g[2]);return `<div><b>${g[0]}</b><p>${g[1]}</p><small><a href="#${m.id}">módulo ${m.n} · ${m.s}</a></small></div>`}).join("") : `<div>No hay términos con «${esc(f)}». Prueba con otra palabra.</div>`;
+  typeset($("gl"));
+}
+function typeset(el){ if(COURSE.math && window.MathJax && MathJax.typesetPromise){ MathJax.typesetPromise([el]).catch(()=>{}); } }
+
+function openModule(id){
+  const isG = id==="glosario";
+  const m = isG ? null : MODS.find(x=>x.id===id);
+  if(!isG && !m){ showHome(); return; }
+  cur = isG ? {id:"glosario"} : m;
+  $("home").hidden=true; const mod=$("mod"); mod.hidden=false; mod.classList.remove("view"); void mod.offsetWidth; mod.classList.add("view");
+  render_nav(id);
+  const slides = isG ? [{t:"Glosario",html:glosHtml()}] : slidesOf(m);
+  total = slides.length;
+  $("mtitle").textContent = isG ? "Glosario" : `${m.n} · ${m.name}`;
+  $("deck").innerHTML = slides.map((s,i)=>`<section class="slide" aria-label="Diapositiva ${i+1} de ${total}"><div class="slide-in">${s.html}</div></section>`).join("");
+  $("tocpanel").innerHTML = `<h3>${isG?"Glosario":m.name}</h3>` + slides.map((s,i)=>`<button data-i="${i}"><span>${String(i+1).padStart(2,"0")}</span>${s.t}</button>`).join("") + `<button data-close style="margin-top:10px;color:var(--muted)"><span>✕</span>Cerrar índice</button>`;
+  $("dotsnav").innerHTML = slides.map((s,i)=>`<button data-i="${i}" aria-label="Ir a ${esc(s.t)}"></button>`).join("");
+  if(isG){ renderGlos(""); $("gq").addEventListener("input",e=>renderGlos(e.target.value)); }
+  else buildQuiz(m);
+  seenMax = isG?0:store.get("seen:"+m.id,0);
+  idx=0; $("deck").style.scrollBehavior="auto"; $("deck").scrollLeft=0; $("deck").style.scrollBehavior="";
+  update(true);
+  typeset($("deck"));
+  document.title = (isG?"Glosario":m.name)+" · "+COURSE.brandText;
+}
+function showHome(){
+  cur=null; $("mod").hidden=true; const h=$("home"); h.hidden=false; h.classList.remove("view"); void h.offsetWidth; h.classList.add("view");
+  render_nav(null); render_home(); document.title=COURSE.brandText; window.scrollTo(0,0);
+}
+function go(i){ i=Math.max(0,Math.min(total-1,i)); const s=$("deck").children[i]; if(s) s.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest",inline:"start"}); if(i!==idx){idx=i;update();} }
+function update(force){
+  $("mcount").textContent = String(idx+1).padStart(2,"0")+" / "+String(total).padStart(2,"0");
+  $("mprog").style.width = ((idx+1)/total*100)+"%";
+  $("prev").disabled = idx===0;
+  $("next").textContent = idx===total-1 ? "Volver al inicio" : "Siguiente ›";
+  $("tocpanel").querySelectorAll("button[data-i]").forEach(b=>b.classList.toggle("on",+b.dataset.i===idx));
+  if(cur && cur.id!=="glosario"){ seenMax=Math.max(seenMax,idx+1); store.set("seen:"+cur.id,seenMax); }
+  $("dotsnav").querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("on",i===idx); b.classList.toggle("seen",i<seenMax&&i!==idx);});
+  [...$("deck").children].forEach((s,i)=>{ if(i===idx){ if(!s.classList.contains("active")||force){ s.classList.remove("active"); void s.offsetWidth; s.classList.add("active"); s.scrollTop=0; } } else s.classList.remove("active"); });
+}
+let st;
+$("deck").addEventListener("scroll",()=>{ clearTimeout(st); st=setTimeout(()=>{ const d=$("deck"); const i=Math.round(d.scrollLeft/d.clientWidth); if(i!==idx){idx=i;update();} },60); },{passive:true});
+$("prev").addEventListener("click",()=>go(idx-1));
+$("next").addEventListener("click",()=>{ if(idx===total-1){ location.hash="inicio"; } else go(idx+1); });
+$("dotsnav").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) go(+b.dataset.i); });
+$("tocbtn").addEventListener("click",()=>{ $("toc").hidden=false; const b=$("tocpanel").querySelector("button.on")||$("tocpanel").querySelector("button"); b&&b.focus(); });
+$("toc").addEventListener("click",e=>{ const b=e.target.closest("button"); if(e.target.id==="toc"||(b&&b.hasAttribute("data-close"))){ $("toc").hidden=true; return;} if(b&&b.dataset.i){ $("toc").hidden=true; go(+b.dataset.i);} });
+document.addEventListener("click",e=>{
+  const f=e.target.closest(".flip"); if(f){ f.classList.toggle("on"); f.setAttribute("aria-pressed",f.classList.contains("on")); return; }
+  const c=e.target.closest(".copy"); if(c){ const t=$(c.dataset.copy).innerText;
+    const done=()=>{c.textContent="copiado";c.classList.add("done");setTimeout(()=>{c.textContent="copiar";c.classList.remove("done")},1500)};
+    try{ navigator.clipboard.writeText(t).then(done).catch(()=>{const r=document.createRange();r.selectNodeContents($(c.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);}); }catch(err){} }
+});
+document.addEventListener("keydown",e=>{
+  if(!cur) return;
+  if(e.key==="Escape" && !$("toc").hidden){ $("toc").hidden=true; return; }
+  if(e.target.closest("input,textarea")) return;
+  if(e.key==="ArrowRight"){ e.preventDefault(); go(idx+1); }
+  if(e.key==="ArrowLeft"){ e.preventDefault(); go(idx-1); }
+  if(e.key==="i"||e.key==="I"){ $("tocbtn").click(); }
+});
+window.addEventListener("resize",()=>{ if(cur){ const d=$("deck"); d.style.scrollBehavior="auto"; d.scrollLeft=idx*d.clientWidth; d.style.scrollBehavior=""; } });
+function route(){ const h=location.hash.replace("#",""); if(!h||h==="inicio") showHome(); else openModule(h); }
+/* arranque */
+$("brand").innerHTML = COURSE.glyph + `<span>${COURSE.brandA} <b>Mastery</b></span>`; $("brand").setAttribute("aria-label",COURSE.brandText+", inicio");
+$("eyebrow").textContent = COURSE.eyebrow; $("h1").innerHTML = COURSE.h1; $("lead").textContent = COURSE.lead; $("htitle").textContent = COURSE.termTitle;
+window.addEventListener("hashchange",route);
+route();
+</script>
+
+</html>

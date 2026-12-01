@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DS1 Mastery</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap">
+
+<style>
+/* Layout: inicio = terminal + catálogo de módulos; módulo = mazo de diapositivas que se desliza en horizontal, con animación de entrada por diapositiva.
+   Estilo Dark Mode OLED: negro puro, texto gris claro, acentos neón con brillo solo en los acentos. Un solo tema oscuro, por diseño. */
+:root{
+  --bg:#000000; --surface:#121212; --surface-2:#0A0E27; --line:#1F2937; --line-hover:#374151;
+  --fg:#D1D5DB; --heading:#FFFFFF; --muted:#9CA3AF; --faint:#8B93A1;
+  --accent:#39FF14; --accent-ink:#000000; --accent-soft:rgba(57,255,20,.07);
+  --glow:0 0 30px rgba(57,255,20,.3); --glow-text:0 0 30px rgba(57,255,20,.5);
+  --ok:#39FF14; --ok-soft:rgba(57,255,20,.07);
+  --bad:#FF5C7A; --bad-soft:rgba(255,92,122,.09);
+  --info:#2E90FF; --info-line:#0080FF; --info-soft:rgba(0,128,255,.10);
+  --violet:#D05CFF; --violet-line:#BF00FF; --violet-soft:rgba(191,0,255,.10);
+  --gold:#FFD700; --gold-soft:rgba(255,215,0,.08);
+  --term:#0B0B0D; --term-bar:#16161A;
+  --kw:#39FF14; --str:#FFD700; --cm:#8B93A1; --num:#2E90FF; --fn:#D05CFF;
+  --font-display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:15.5px/1.65 var(--font-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--font-display);color:var(--heading);font-weight:700;text-wrap:balance;line-height:1.15;margin:0}
+:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:var(--font-mono)}
+
+/* ---------- barra superior ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--heading);font-weight:800;font-size:17px;white-space:nowrap;letter-spacing:-.01em}
+.brand svg{width:26px;height:26px;flex:0 0 26px;filter:drop-shadow(0 0 8px rgba(57,255,20,.45))}
+.brand b{color:var(--accent);text-shadow:var(--glow-text)}
+.mnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+.mnav::-webkit-scrollbar{display:none}
+.mnav a{font:600 12px/1 var(--font-mono);color:var(--muted);text-decoration:none;padding:9px 10px;border-radius:7px;white-space:nowrap;transition:color .15s,background .15s}
+.mnav a:hover{color:var(--heading);background:var(--surface)}
+.mnav a.on{color:var(--accent-ink);background:var(--accent);box-shadow:var(--glow)}
+
+/* ---------- vistas ---------- */
+.view{animation:viewIn .45s var(--ease) both}
+@keyframes viewIn{from{opacity:.0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- inicio ---------- */
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));z-index:-1;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 80% at 30% 40%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 80% at 30% 40%,#000 20%,transparent 75%);opacity:.55;
+  animation:gridMove 30s linear infinite}
+.hero::after{content:"";position:absolute;width:420px;height:420px;left:-80px;top:-120px;z-index:-1;border-radius:50%;
+  background:radial-gradient(circle,rgba(57,255,20,.16),transparent 65%);filter:blur(10px);animation:pulse 7s ease-in-out infinite}
+@keyframes gridMove{to{background-position:44px 44px}}
+@keyframes pulse{50%{transform:translate(30px,20px) scale(1.12);opacity:.7}}
+.hero-in{padding-block:52px 34px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 11px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.35}}
+.hero h1{font-size:clamp(36px,6vw,66px);font-weight:800;letter-spacing:-.035em;margin-top:16px;line-height:1.03}
+.hero h1 span{color:var(--accent);text-shadow:var(--glow-text)}
+.hero p{color:var(--muted);max-width:58ch;margin:18px 0 0;font-size:16.5px}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:24px}
+.stat b{display:block;font:800 26px/1 var(--font-display);color:var(--heading)}
+.stat span{font:12px var(--font-mono);color:var(--muted)}
+.stat:nth-child(1) b{color:var(--accent);text-shadow:var(--glow-text)} .stat:nth-child(2) b{color:var(--info)} .stat:nth-child(3) b{color:var(--gold)} .stat:nth-child(4) b{color:var(--violet)}
+
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 0 16px}
+.sec-title h2{font-size:22px}
+.sec-title span{font:12px var(--font-mono);color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:16px;padding-bottom:30px}
+.tcard{--c:var(--accent);position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  transition:border-color .2s,transform .25s var(--ease),box-shadow .25s;animation:cardIn .5s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes cardIn{from{opacity:.0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tcard::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--c);opacity:.0;transition:opacity .25s;box-shadow:0 0 14px var(--c)}
+.tcard:hover{border-color:var(--line-hover);transform:translateY(-3px)}
+.tcard:hover::before{opacity:1}
+.tcard:nth-child(4n+2){--c:var(--info-line)} .tcard:nth-child(4n+3){--c:var(--gold)} .tcard:nth-child(4n+4){--c:var(--violet-line)}
+.tcard .th{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);font:600 12px var(--font-mono)}
+.tcard .th .pk{color:var(--c)}
+.tcard .th .w{color:var(--muted);font-weight:400}
+.tcard .tb{padding:16px 16px 6px;flex:1;display:flex;flex-direction:column}
+.tcard .num{font:800 40px/1 var(--font-display);color:transparent;-webkit-text-stroke:1px var(--line-hover);position:absolute;right:14px;top:46px;transition:-webkit-text-stroke-color .25s}
+.tcard:hover .num{-webkit-text-stroke-color:var(--c)}
+.tcard h3{font-size:18.5px;font-weight:700;padding-right:52px}
+.tcard p{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.tcard .rows{margin:14px 0 0;font:12px/2 var(--font-mono);border-top:1px solid var(--line);margin-top:auto;padding-top:4px}
+.tcard .rows div{display:flex;justify-content:space-between;gap:10px}
+.tcard .rows span:first-child{color:var(--faint)}
+.st-ok{color:var(--ok)} .st-mid{color:var(--gold)} .st-none{color:var(--faint)}
+.mbar{height:3px;border-radius:3px;background:var(--surface);margin:10px 0 12px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--c);box-shadow:0 0 10px var(--c)}
+
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;padding-bottom:56px}
+.howto div{border:1px solid var(--line);border-radius:12px;padding:16px;transition:border-color .2s}
+.howto div:hover{border-color:var(--line-hover)}
+.howto .k{font:700 11px var(--font-mono);letter-spacing:.12em;color:var(--accent)}
+.howto b{display:block;color:var(--heading);font-size:15px;margin:6px 0 4px}
+.howto span{color:var(--muted);font-size:13.5px}
+kbd{font:600 11px var(--font-mono);border:1px solid var(--line-hover);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--heading)}
+
+/* ---------- terminal (código) ---------- */
+.term{background:var(--term);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.6);min-width:0}
+.term-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--term-bar);border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:7px;flex:0 0 auto}
+.dots i{width:11px;height:11px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#FF5F57} .dots i:nth-child(2){background:#FEBC2E} .dots i:nth-child(3){background:#28C840}
+.term-title{font:600 12px var(--font-mono);color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px}
+.copy{font:600 11px var(--font-mono);color:var(--muted);background:transparent;border:1px solid var(--line-hover);border-radius:6px;padding:3px 9px;transition:color .15s,border-color .15s}
+.copy:hover{color:var(--heading);border-color:#6B7280}
+.copy.done{color:var(--accent);border-color:var(--accent)}
+.term pre code{all:unset}
+.term pre{margin:0;padding:16px 18px;font:13.5px/1.75 var(--font-mono);color:#E5E7EB;overflow-x:auto;tab-size:2}
+.term .k{color:var(--kw);font-weight:600} .term .s{color:var(--str)} .term .c{color:var(--cm);font-style:italic} .term .n{color:var(--num)} .term .f{color:var(--fn)} .term .p{color:var(--accent);font-weight:700}
+.term .ok{color:var(--accent)} .term .out{color:var(--muted)}
+.hero .term{margin:0}
+.hero .term pre{min-height:150px}
+.cursor{display:inline-block;width:8px;height:1.1em;vertical-align:-.15em;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:blink 1s steps(1) infinite}
+
+/* ---------- vista de módulo ---------- */
+.mod{display:flex;flex-direction:column;height:calc(100% - 57px)}
+.mod-head{border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mod-head-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;padding-block:10px}
+.mod-head h2{font-size:16px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.mod-head .count{font:600 12px var(--font-mono);color:var(--muted);white-space:nowrap}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 15px;border-radius:9px;border:1px solid var(--line-hover);background:transparent;color:#FFFFFF;font-size:13.5px;font-weight:600;white-space:nowrap;transition:border-color .15s,transform .15s,box-shadow .2s}
+.btn:hover{border-color:#6B7280}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:var(--glow)}
+.btn.primary:hover{box-shadow:0 0 40px rgba(57,255,20,.5)}
+.btn[disabled]{opacity:.3;cursor:default;box-shadow:none}
+.progress{height:3px;background:var(--surface)}
+.progress i{display:block;height:100%;background:var(--accent);box-shadow:var(--glow);width:0;transition:width .35s var(--ease)}
+.deck{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;overflow-y:auto;padding-block:30px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.slide-in{max-width:920px;margin:0 auto}
+.slide.active .slide-in > *{animation:rise .55s var(--ease) both}
+.slide.active .slide-in > *:nth-child(2){animation-delay:.05s} .slide.active .slide-in > *:nth-child(3){animation-delay:.1s}
+.slide.active .slide-in > *:nth-child(4){animation-delay:.15s} .slide.active .slide-in > *:nth-child(5){animation-delay:.2s}
+.slide.active .slide-in > *:nth-child(n+6){animation-delay:.25s}
+@keyframes rise{from{opacity:.0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kick{display:flex;align-items:center;gap:10px;font:600 11px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.kick span{color:var(--faint)}
+.slide h2{font-size:clamp(25px,3.6vw,38px);font-weight:800;letter-spacing:-.025em;margin:12px 0 16px}
+.slide h3{font-size:17px;font-weight:700;margin:24px 0 8px;display:flex;align-items:center;gap:8px}
+.slide h3::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.slide p{margin:10px 0;max-width:72ch}
+.slide ul,.slide ol{margin:10px 0;padding-left:22px}
+.slide li{margin:6px 0}
+.slide li::marker{color:var(--accent)}
+.slide b,.slide strong{color:var(--heading)}
+.lead{font-size:17.5px;color:var(--muted)}
+.cover{min-height:100%;display:flex;flex-direction:column;justify-content:center;position:relative}
+.cover .big{position:absolute;right:0;top:50%;transform:translateY(-50%);font:900 clamp(120px,22vw,260px)/1 var(--font-display);color:transparent;-webkit-text-stroke:1px var(--line);z-index:-1;pointer-events:none;user-select:none}
+.cover h2{font-size:clamp(34px,5.6vw,60px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{font:600 12px var(--font-mono);padding:7px 11px;border-radius:999px;border:1px solid var(--line-hover);color:var(--fg);transition:border-color .2s,color .2s}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:22px}
+.goals div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.goals div::before{content:"✓";color:var(--accent);font-weight:800}
+.mod-foot{border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
+.mod-foot-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.dotsnav{display:flex;gap:6px;justify-content:center;flex:1;min-width:0;overflow:hidden;flex-wrap:wrap;max-height:20px}
+.dotsnav button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:var(--line-hover);transition:background .2s,width .25s var(--ease),box-shadow .2s}
+.dotsnav button.on{width:22px;border-radius:4px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.dotsnav button.seen{background:#4B5563}
+
+/* bloques de contenido */
+.tw{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{background:var(--surface-2);text-align:left;font:600 11.5px var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+th,td{padding:10px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+tr:last-child td{border-bottom:0}
+.slide-in code,.flip code{font:.86em var(--font-mono);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--accent)}
+.box{position:relative;border:1px solid var(--line);border-left-width:3px;border-radius:12px;padding:13px 16px 13px 16px;margin:16px 0;background:var(--bg)}
+.box > b:first-child{display:flex;align-items:center;gap:8px;font:700 11px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}
+.box p{margin:5px 0}
+.box ul,.box ol{margin:6px 0}
+.box.ok{background:var(--ok-soft);border-color:rgba(57,255,20,.22);border-left-color:var(--accent)} .box.ok > b:first-child{color:var(--accent)}
+.box.bad{background:var(--bad-soft);border-color:rgba(255,92,122,.25);border-left-color:var(--bad)} .box.bad > b:first-child{color:var(--bad)}
+.box.info{background:var(--info-soft);border-color:rgba(0,128,255,.3);border-left-color:var(--info-line)} .box.info > b:first-child{color:var(--info)}
+.box.an{background:var(--violet-soft);border-color:rgba(191,0,255,.3);border-left-color:var(--violet-line)} .box.an > b:first-child{color:var(--violet)}
+.box.acc{background:var(--gold-soft);border-color:rgba(255,215,0,.25);border-left-color:var(--gold)} .box.acc > b:first-child{color:var(--gold)}
+.box > b:first-child::before{font-size:13px;letter-spacing:0}
+.box.ok > b:first-child::before{content:"✓"} .box.bad > b:first-child::before{content:"⚠"} .box.info > b:first-child::before{content:"ⓘ"} .box.an > b:first-child::before{content:"◈"} .box.acc > b:first-child::before{content:"★"}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:16px 0}
+.cols > *{min-width:0}
+.cols .box,.cols .tw,.cols .term{margin:0}
+.svgwrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.svgwrap svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.svgwrap text{font-family:var(--font-mono)}
+/* diagrama de pasos (se acomoda solo) */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:18px 0;counter-reset:fl}
+.flow .st{--c:var(--line-hover);flex:1 1 150px;min-width:0;border:1.5px solid var(--c);border-radius:12px;padding:12px 14px;background:var(--bg);position:relative;transition:transform .2s,box-shadow .2s}
+.flow .st:hover{transform:translateY(-2px);box-shadow:0 0 22px color-mix(in srgb,var(--c) 35%,transparent)}
+.flow .st b{display:block;color:var(--heading);font-size:15px}
+.flow .st span{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:3px}
+.flow .st small{display:block;font:600 10.5px var(--font-mono);color:var(--c);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.flow .ar{align-self:center;color:var(--faint);font-weight:700}
+@media (max-width:640px){.flow .ar{display:none}.flow .st{flex-basis:100%}}
+.layers{display:grid;gap:8px;margin:16px 0}
+.layers div{--c:var(--line-hover);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px}
+.layers b{color:var(--heading);font:700 13px var(--font-mono)}
+.layers span{color:var(--muted);font-size:14px}
+@media (max-width:540px){.layers div{grid-template-columns:1fr;gap:2px}}
+.math-block{overflow-x:auto;margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:center}
+mjx-container{color:var(--heading)}
+mjx-container[display="true"]{margin:.3em 0!important}
+.graph{margin:16px 0;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.graph svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.graph text{font-family:var(--font-mono)}
+.graph figcaption{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-top:10px;font:600 12px var(--font-mono);color:var(--muted)}
+.graph figcaption span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);box-shadow:0 0 6px var(--c);vertical-align:middle;margin-right:7px}
+.sg{font:700 15px var(--font-mono)}.sg.p{color:var(--accent)}.sg.m{color:var(--bad)}
+.ruffini{display:inline-grid;gap:4px;margin:12px 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:600 15px var(--font-mono)}
+.r-row{display:grid;grid-template-columns:repeat(5,44px);text-align:center}
+.r-row .r-k{color:var(--gold);border-right:2px solid var(--line-hover)}
+.r-row.mid{color:var(--info)}.r-row.res{border-top:2px solid var(--line-hover);padding-top:4px;color:var(--heading)}
+.r-row .z{color:var(--accent);text-shadow:0 0 8px rgba(57,255,20,.6)}
+.steps{counter-reset:sp;display:grid;gap:10px;margin:16px 0}
+.steps > div{counter-increment:sp;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.steps > div::before{content:counter(sp);width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:700 13px var(--font-mono);color:var(--accent-ink);background:var(--accent);box-shadow:0 0 12px rgba(57,255,20,.35)}
+.steps .why{display:table;font:600 11px var(--font-mono);color:var(--gold);border:1px solid rgba(255,215,0,.3);border-radius:999px;padding:1px 8px;margin-bottom:4px}
+.steps .mx{overflow-x:auto}
+
+/* trampas */
+.traps{display:grid;gap:10px;margin:16px 0}
+.traps div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;border:1px solid rgba(255,92,122,.22);background:var(--bad-soft);border-radius:10px;padding:11px 14px}
+.traps div::before{content:"!";width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:800 13px var(--font-mono);color:#000;background:var(--bad)}
+
+/* autoevaluación: tarjetas que se voltean */
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:16px 0}
+.flip{perspective:900px;min-height:150px;border:0;padding:0;background:none;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;min-height:150px;transition:transform .6s var(--ease);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .fa,.flip .fb2{position:absolute;inset:0;border-radius:12px;padding:14px 16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.flip .fa{border:1px solid var(--line-hover);background:var(--surface)}
+.flip .fa small{font:700 10.5px var(--font-mono);color:var(--info);letter-spacing:.1em}
+.flip .fa span{color:var(--heading);font-weight:600;font-size:14.5px}
+.flip .fa em{margin-top:auto;font:600 11px var(--font-mono);color:var(--faint);font-style:normal}
+.flip .fb2{border:1px solid rgba(57,255,20,.35);background:#06120A;transform:rotateY(180deg);font-size:14px;color:var(--fg)}
+.flip .fb2 small{font:700 10.5px var(--font-mono);color:var(--accent);letter-spacing:.1em}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+
+/* quiz */
+.q{border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;background:var(--bg)}
+.q .qn{font:600 11px var(--font-mono);color:var(--muted);letter-spacing:.1em}
+.q .qt{font-weight:700;color:var(--heading);margin:6px 0 12px;font-size:16px}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:11px;align-items:flex-start;text-align:left;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-size:14.5px;line-height:1.45;transition:border-color .15s,transform .15s}
+.opt .L{font:700 12px/22px var(--font-mono);width:24px;height:24px;flex:0 0 24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:#000}
+.opt:nth-child(1) .L{background:#39FF14} .opt:nth-child(2) .L{background:#0080FF;color:#FFF} .opt:nth-child(3) .L{background:#FFD700} .opt:nth-child(4) .L{background:#BF00FF;color:#FFF}
+.opt:hover:not([disabled]){border-color:var(--line-hover);transform:translateX(3px)}
+.opt.right{border-color:var(--accent);background:var(--ok-soft);box-shadow:0 0 18px rgba(57,255,20,.2);animation:pop .35s var(--ease)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft);animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.015)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.opt[disabled]{cursor:default}
+.fb{margin-top:11px;font-size:14.5px;border-radius:9px;padding:11px 13px;animation:rise .35s var(--ease)}
+.fb.ok{background:var(--ok-soft);border:1px solid rgba(57,255,20,.25)} .fb.ok b{color:var(--accent)}
+.fb.hint{background:var(--gold-soft);border:1px solid rgba(255,215,0,.25)} .fb.hint b{color:var(--gold)}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:18px 0;padding:16px 18px;border-radius:14px;background:var(--accent-soft);border:1px solid rgba(57,255,20,.3);animation:rise .4s var(--ease)}
+.score b{font:800 26px var(--font-display);color:var(--accent);text-shadow:var(--glow-text)}
+
+/* índice del módulo */
+.toc{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:flex;justify-content:flex-end;animation:fade .2s}
+@keyframes fade{from{opacity:.0}}
+.toc-panel{width:min(390px,100%);height:100%;background:var(--bg);border-left:1px solid var(--line);overflow-y:auto;animation:slideIn .3s var(--ease);
+  padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) 18px}
+@keyframes slideIn{from{transform:translateX(30px);opacity:.0}}
+.toc-panel h3{font-size:16px;margin-bottom:12px}
+.toc-panel button{display:flex;gap:10px;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:8px;background:none;font-size:14px;color:var(--fg);transition:background .15s}
+.toc-panel button span{font:600 12px var(--font-mono);color:var(--faint);min-width:22px}
+.toc-panel button:hover,.toc-panel button.on{background:var(--surface)}
+.toc-panel button.on span{color:var(--accent)}
+
+/* glosario */
+.gsearch{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line-hover);background:var(--surface);color:var(--heading);font:15px var(--font-body);margin:12px 0 6px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:12px 0}
+.gl div{border:1px solid var(--line);border-radius:10px;padding:11px 13px;transition:border-color .2s}
+.gl div:hover{border-color:var(--line-hover)}
+.gl b{display:block;font:700 13.5px var(--font-mono);color:var(--accent)}
+.gl p{margin:4px 0 0;font-size:14px}
+.gl small{color:var(--muted)}
+
+@media (max-width:820px){
+  .hero-in{grid-template-columns:1fr;padding-block:34px 22px;gap:26px}
+  .dotsnav{display:none}
+  .slide{padding-block:22px 36px}
+  .cover .big{opacity:.6}
+}
+@media (max-width:480px){
+  .mod-head h2{font-size:14px}
+  .btn{padding:0 11px}
+  .term pre{font-size:12.5px;padding:13px 14px}
+  table{font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#inicio" id="brand"></a>
+    <nav class="mnav" id="mnav" aria-label="Módulos"></nav>
+  </div>
+</header>
+
+<main id="home" class="wrap view">
+  <section class="hero"><div class="hero-in">
+    <div>
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="h1"></h1>
+      <p id="lead"></p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="term" aria-label="Tu avance">
+      <div class="term-bar"><div class="dots"><i></i><i></i><i></i></div><div class="term-title" id="htitle"></div></div>
+      <pre id="hterm"></pre>
+    </div>
+  </div></section>
+
+  <div class="sec-title"><h2>Módulos</h2><span>en el orden del curso</span></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="sec-title"><h2>Cómo estudiar con esto</h2></div>
+  <div class="howto">
+    <div><span class="k">01 · PRIMING</span><b>Primero el mapa</b><span>Antes de la clase o del tema, pasa rápido por las diapositivas para ver de qué se trata.</span></div>
+    <div><span class="k">02 · EXPLICA</span><b>En voz alta</b><span>Después de cada diapositiva, tapa la pantalla y dilo con tus palabras. Si no puedes, vuelve.</span></div>
+    <div><span class="k">03 · RECUERDA</span><b>Trampas y tarjetas</b><span>Antes del quiz, lee las trampas y voltea las tarjetas de autoevaluación sin mirar la respuesta.</span></div>
+    <div><span class="k">04 · NAVEGA</span><b>Atajos</b><span><kbd>←</kbd> <kbd>→</kbd> para moverte, <kbd>I</kbd> para el índice, deslizar en el celular.</span></div>
+  </div>
+</main>
+
+<section id="mod" class="mod" hidden>
+  <div class="mod-head"><div class="mod-head-in">
+    <a class="btn" href="#inicio" aria-label="Volver al inicio">← Inicio</a>
+    <h2 id="mtitle"></h2>
+    <span class="count" id="mcount"></span>
+    <button class="btn" id="tocbtn" aria-haspopup="dialog">Índice</button>
+  </div></div>
+  <div class="progress"><i id="mprog"></i></div>
+  <div class="deck" id="deck" tabindex="0" aria-roledescription="presentación"></div>
+  <div class="mod-foot"><div class="mod-foot-in">
+    <button class="btn" id="prev">‹ Anterior</button>
+    <div class="dotsnav" id="dotsnav" aria-label="Diapositivas"></div>
+    <button class="btn primary" id="next">Siguiente ›</button>
+  </div></div>
+</section>
+
+<div class="toc" id="toc" hidden role="dialog" aria-label="Índice del módulo">
+  <div class="toc-panel" id="tocpanel"></div>
+</div>
+
+<script>
+/* ===================== utilidades ===================== */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const SQLKW = "SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|BETWEEN|LIKE|ORDER|BY|GROUP|HAVING|LIMIT|ASC|DESC|AS|JOIN|ON|INNER|LEFT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DATABASE|ALTER|ADD|COLUMN|DROP|RENAME|TO|TRUNCATE|PRIMARY|KEY|FOREIGN|REFERENCES|CONSTRAINT|UNIQUE|DEFAULT|CHECK|AUTO_INCREMENT|SERIAL|INT|VARCHAR|DECIMAL|NUMERIC|DATE|DATETIME|TIMESTAMP|BOOLEAN|TEXT|USE|BEGIN|COMMIT|ROLLBACK|SAVEPOINT|CASE|WHEN|THEN|ELSE|END|DISTINCT|MODIFY|TYPE|TRUE|FALSE|IF|EXISTS|CASCADE|VIEW|GRANT|REVOKE|START|TRANSACTION";
+const sqlRe = new RegExp("\\b(" + SQLKW + ")\\b","g");
+const fnRe = /\b(COUNT|SUM|AVG|MIN|MAX|ROUND|NOW|CURRENT_DATE)\b/g;
+function hlLine(line, lang){
+  let code=line, com="";
+  const cmk = (lang==="sql") ? "--" : (lang==="java"||lang==="js") ? "//" : (lang==="gherkin"||lang==="text"||lang==="html") ? null : "#";
+  if(cmk){ const i=line.indexOf(cmk); if(i>=0 && !(lang==="sh" && i>0 && line[i-1]!==" ")){code=line.slice(0,i);com=line.slice(i);} }
+  const parts = code.split(/('[^']*'|"[^"]*")/);
+  code = parts.map(p=>{
+    if(/^('[^']*'|"[^"]*")$/.test(p)) return '<span class="s">'+p+'</span>';
+    if(lang==="sql") return p.replace(fnRe,'<span class="f">$1</span>').replace(sqlRe,'<span class="k">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="n">$1</span>');
+    if(lang==="sh") return p.replace(/^(\s*)(\$ )?([\w.\-]+)/,(m,a,b,c)=>a+(b?'<span class="p">$ </span>':'')+'<span class="k">'+c+'</span>')
+                          .replace(/(\s)(--?[\w\-]+)/g,'$1<span class="n">$2</span>').replace(/(&amp;&amp;|\|)/g,'<span class="p">$1</span>');
+    if(lang==="gherkin") return p.replace(/^(\s*)(Escenario|Característica|Dado|Cuando|Entonces|Y|Pero)\b/,'$1<span class="k">$2</span>');
+    if(lang==="java") return p.replace(/\b(public|private|protected|class|static|void|int|double|boolean|String|new|return|if|else|while|for|import|package)\b/g,'<span class="k">$1</span>').replace(/\b(\d+)\b/g,'<span class="n">$1</span>');
+    if(lang==="html") return p.replace(/(&lt;\/?)([\w]+)/g,'$1<span class="k">$2</span>');
+    return p;
+  }).join("");
+  return code + (com ? '<span class="c">'+com+'</span>' : "");
+}
+let termId=0;
+function code(lang,title,src){
+  const raw = src.replace(/^\n/,"").replace(/\n\s*$/,"");
+  const id="t"+(++termId);
+  const html = esc(raw).split("\n").map(l=>hlLine(l,lang)).join("\n");
+  return `<div class="term"><div class="term-bar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="term-title">${esc(title)}</div><button class="copy" data-copy="${id}" aria-label="Copiar código">copiar</button></div><pre id="${id}" tabindex="0">${html}</pre></div>`;
+}
+const sql = (src,title) => code("sql", title||"PostgreSQL · consulta.sql", src);
+const sh  = (src,title) => code("sh", title||"Terminal — bash", src);
+const gk  = (src,title) => code("gherkin", title||"historia.feature", src);
+const java= (src,title) => code("java", title||"Main.java", src);
+const html= (src,title) => code("html", title||"wiki.html", src);
+const tbl = (head, rows) => '<div class="tw"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+const box = (kind,label,h) => '<div class="box '+kind+'"><b>'+label+'</b>'+h+'</div>';
+const COLORS = {g:"var(--accent)",b:"var(--info-line)",y:"var(--gold)",p:"var(--violet-line)",r:"var(--bad)",n:"var(--line-hover)"};
+const flow = steps => '<div class="flow">'+steps.map((s,i)=>(i?'<span class="ar" aria-hidden="true">→</span>':'')+`<div class="st" style="--c:${COLORS[s[3]||"n"]}">${s[2]?'<small>'+s[2]+'</small>':''}<b>${s[0]}</b><span>${s[1]}</span></div>`).join("")+'</div>';
+const layers = rows => '<div class="layers">'+rows.map(r=>`<div style="--c:${COLORS[r[2]||"n"]}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join("")+'</div>';
+const M = tex => '<div class="math-block">\\['+tex+'\\]</div>';
+const steps = arr => '<div class="steps">'+arr.map(s=>`<div><div class="mx">${s[0]?'<span class="why">'+s[0]+'</span>':''}${s[1]}</div></div>`).join("")+'</div>';
+const store = {
+  get(k,d){try{const v=localStorage.getItem(COURSE.key+":"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(COURSE.key+":"+k,JSON.stringify(v))}catch(e){}}
+};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+
+const COURSE = {
+  key:"ds1m", brandA:"DS1", brandText:"DS1 Mastery", math:false,
+  glyph:'<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="7" cy="5" r="3" fill="none" stroke="#39FF14" stroke-width="2"/><circle cx="7" cy="21" r="3" fill="none" stroke="#39FF14" stroke-width="2"/><circle cx="19" cy="9" r="3" fill="none" stroke="#39FF14" stroke-width="2"/><path d="M7 8v10M19 12c0 4-12 2-12 6" fill="none" stroke="#39FF14" stroke-width="2"/></svg>',
+  eyebrow:"Jala University · Desarrollo de Software 1 · 26 oct – 16 dic 2026",
+  h1:"Del problema al <span>Merge Request</span>.",
+  lead:"Desarrollo de Software 1 en módulos cortos: entender el dominio, escribir requisitos e historias, trabajar con Scrum y llevar cada historia a GitLab. Cada módulo trae trampas de examen, tarjetas de autoevaluación y un quiz con pistas.",
+  termTitle:"bash — parkflow (sprint1)",
+  term:(p,n)=>['<span class="p">$</span> <span class="k">git</span> log <span class="n">--oneline</span> <span class="n">--grep</span>=<span class="s">"quiz aprobado"</span> <span class="p">|</span> <span class="k">wc</span> <span class="n">-l</span>',
+               `<span class="ok">${p}</span>`,'<span class="p">$</span> <span class="k">git</span> status',
+               '<span class="out">On branch sprint1</span>',`<span class="out">${n} módulos en el curso · ${n-p} por aprobar</span>`],
+  cardTag:m=>`<span class="pk">feature/</span>modulo-${m.n}`, glosTag:'<span class="pk">docs/</span>glosario', glosHint:"Ej.: rebase, INVEST, Sprint Goal"
+};
+
+/* ===================== diagramas ===================== */
+const svgZones = `<div class="svgwrap"><svg viewBox="0 0 700 150" width="700" role="img" aria-label="Las zonas de Git: directorio de trabajo, staging, repositorio y remoto">
+${[["Directorio de trabajo","tu borrador","var(--line-hover)"],["Staging","lo que entra en la foto","var(--gold)"],["Repositorio .git","los commits","var(--accent)"],["Remoto","GitLab / GitHub","var(--info)"]].map((z,i)=>{
+ const x=8+i*174; return `<rect x="${x}" y="30" width="150" height="74" rx="12" fill="var(--bg)" stroke="${z[2]}" stroke-width="2"/><text x="${x+75}" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="var(--heading)">${z[0]}</text><text x="${x+75}" y="84" text-anchor="middle" font-size="11" fill="var(--muted)">${z[1]}</text>`+(i<3?`<path d="M${x+152} 67 l18 0 m-6 -6 l6 6 l-6 6" fill="none" stroke="var(--muted)" stroke-width="2"/><text x="${x+162}" y="22" text-anchor="middle" font-size="11" fill="var(--accent)">${["git add","git commit","git push"][i]}</text>`:"")}).join("")}
+<text x="8" y="136" font-size="11" fill="var(--faint)">git restore --staged . saca del staging · git restore . descarta lo que no tiene commit</text>
+</svg></div>`;
+
+const svgFlow = `<div class="svgwrap"><svg viewBox="0 0 680 210" width="680" role="img" aria-label="Ramas del curso: main, sprint1 y ramas feature">
+<text x="10" y="44" font-size="12" font-weight="700" fill="var(--heading)">main</text>
+<text x="10" y="104" font-size="12" font-weight="700" fill="var(--heading)">sprint1</text>
+<text x="10" y="168" font-size="12" font-weight="700" fill="var(--heading)">feature/…</text>
+<line x1="90" y1="40" x2="660" y2="40" stroke="var(--info)" stroke-width="3"/>
+<line x1="120" y1="100" x2="620" y2="100" stroke="var(--accent)" stroke-width="3"/>
+<path d="M110 40 Q118 70 120 100" fill="none" stroke="var(--accent)" stroke-width="2"/>
+<path d="M620 100 Q636 70 640 40" fill="none" stroke="var(--accent)" stroke-width="2"/>
+${[[160,"check-in"],[330,"menú"],[490,"check-out"]].map(f=>`<path d="M${f[0]} 100 Q${f[0]+6} 132 ${f[0]+20} 164" fill="none" stroke="var(--gold)" stroke-width="2"/><line x1="${f[0]+20}" y1="164" x2="${f[0]+100}" y2="164" stroke="var(--gold)" stroke-width="3"/><path d="M${f[0]+100} 164 Q${f[0]+114} 132 ${f[0]+120} 100" fill="none" stroke="var(--gold)" stroke-width="2"/>${[30,60,90].map(d=>`<circle cx="${f[0]+d+10}" cy="164" r="5" fill="var(--bg)" stroke="var(--gold)" stroke-width="2"/>`).join("")}<text x="${f[0]+60}" y="192" text-anchor="middle" font-size="11" fill="var(--muted)">${f[1]}</text><circle cx="${f[0]+120}" cy="100" r="6" fill="var(--accent)"/><text x="${f[0]+120}" y="88" text-anchor="middle" font-size="10" fill="var(--accent)">MR + squash</text>`).join("")}
+<circle cx="640" cy="40" r="7" fill="var(--info)"/><text x="670" y="24" text-anchor="end" font-size="11" fill="var(--info)">release (sin squash)</text>
+</svg></div>`;
+
+/* ===================== contenido ===================== */
+const MODS = [
+{ id:"m1", s:"Ingeniería", n:"01", name:"Ingeniería de software y dominio", week:"Semana 1",
+  desc:"Complejo no es complicado, la deuda técnica, los roles del proyecto y por qué hay que entender el dominio antes de programar.",
+  slides:[
+  {t:"Ingeniería de software y dominio", cover:true, h:`<p class="lead">La ingeniería de software es el puente entre lo que necesita el cliente y el código. Para cruzarlo, primero hay que entender el problema.</p><div class="chips"><span class="chip">complejo ≠ complicado</span><span class="chip">deuda técnica</span><span class="chip">roles</span><span class="chip">dominio</span><span class="chip">UML</span></div>`},
+  {k:"Concepto", t:"El software es complejo, no complicado", h:`
+   ${tbl(["Término","Qué significa","Ejemplo contable"],[["<b>Complejo</b>","Muchas partes simples relacionadas entre sí","Un cierre contable: cada asiento es simple, pero todos dependen unos de otros"],["<b>Complicado</b>","Algo mal entendido o mal explicado","Una norma tributaria mal redactada"]])}
+   ${box("info","Ejemplo: construir una cerca","<p>Postes (3) · cortar (2) · clavar (2 sin pintar, 3 pintada) · pintar (5 sin cortar, 4 cortada). El mejor orden es postes → cortar → clavar → pintar = <b>11 unidades</b>. Pintar antes de cortar da 13. Partes simples, pero se afectan entre sí.</p>")}`},
+  {k:"Riesgo", t:"La rana en agua hirviendo: deuda técnica", h:`
+   <p>Los problemas pequeños se toleran porque no tienen castigo inmediato. Se acumulan en silencio y cuando duelen ya son enormes.</p>
+   ${tbl(["Paso","Qué pasa"],[["1. Malos olores de diseño","Atajos y código desordenado que «funciona»"],["2. Deuda técnica","Cada cambio cuesta más que el anterior"],["3. Putrefacción del software","Nadie se atreve a tocar el código"]])}
+   ${box("an","Analogía contable","<p>Las partidas conciliatorias que dejas «para el otro mes». Una sola no asusta; a los seis meses la conciliación es imposible de cuadrar.</p>")}`},
+  {k:"Roles", t:"Quién es quién en un proyecto", h:`
+   ${tbl(["Rol","Qué hace","Ojo"],[["<b>Cliente</b>","Tiene el problema y paga","No es lo mismo que el usuario"],["<b>Usuario</b>","Interactúa con el sistema","Aparece en las historias"],["<b>Ingeniero de software</b>","Entiende el dominio y diseña","Puede ser también el programador"],["<b>Programador</b>","Implementa el diseño","—"],["<b>Stakeholders</b>","Todos los interesados","Palabra clave en Scrum"]])}
+   ${box("acc","Las dos leyes","<p><b>1.ª</b> El ingeniero está dispuesto a aprender el dominio del problema.<br><b>2.ª</b> El software se escribe primero para las personas: las máquinas cambian, el código bueno perdura si alguien lo entiende.</p>")}`},
+  {k:"Dominio", t:"Primero identifica el dominio", h:`
+   <p><b>Dominio</b> = el área de negocio del problema. Un cajero automático → transacciones bancarias. El parqueadero → control de vehículos.</p>
+   ${tbl(["En el cajero","Quiénes","¿Fácil de ver?"],[["<b>Actores</b> (externos)","Cliente del banco, el datacenter del banco","Sí: son visibles"],["<b>Conceptos</b> (internos)","Bookkeeper, safe keeper, dispenser","No: son imaginarios, existen en el modelo"]])}
+   ${box("info","Divide y vencerás","<p>Partes lógicas del sistema + un experto en el dominio = un <b>modelo de dominio</b>.</p>")}`},
+  {k:"Modelar", t:"El árbol del columpio y modelar antes de construir", h:`
+   ${tbl(["Área","Lo que entendió del «columpio»"],[["Cliente","Una llanta colgada de una rama"],["Ventas","Un sillón cómodo (y más caro)"],["Diseño","Sogas al tronco, tablón en el piso"],["Código","Sogas en dos ramas: no sirve de asiento"]])}
+   <p>Cada área entiende distinto: hay que hablar hasta acordar qué se resuelve. El cliente dice <b>qué</b> quiere, no <b>cómo</b> construirlo.</p>
+   ${box("acc","¿Cuánto diagramar?","<p>Al inicio, a mano e informal (fácil de criticar y cambiar). Cuando hay consenso, <b>UML por computador</b>.</p>")}`},
+
+  {k:"Problema → solución", t:"Por qué fracasan los proyectos", h:`
+   ${tbl(["Problema","Causa","Solución"],[["El programa no hace lo que debe","No se documentaron las reuniones con el cliente","Especificar bien los requisitos (se vale grabar y transcribir)"],["El programa se cuelga","Mal diseño y sin pruebas","Diseño y pruebas"],["Se necesita el 200 % del tiempo","No hubo planificación","Planificar"],["El programador se va y hay que rehacer todo","Nada quedó documentado","Documentar"]])}
+   ${box("an","La casa de las puertas","<p>Un dueño rechazó el plano («yo pago, la hago a mi gusto») y terminó con puertas por todas partes. En software, saltar de la historia directo al código sin análisis ni diseño da «lo que no es».</p>")}
+   ${tbl(["Buen modelo (Bran Selic)","Significa"],[["Abstracción","Divide y vencerás"],["Comprensión","Se entiende fácil"],["Precisión","Representa fielmente lo que se construye"],["Predictibilidad","Anticipa lo que va a pasar"],["Economía","Barato de construir"]])}`},
+  {k:"Caso de estudio", t:"Control de acceso doméstico", h:`
+   <p>Un sistema para controlar cerraduras e iluminación y detectar intrusiones. El mapa conceptual se arma con proposiciones <b>concepto → relación → concepto</b>:</p>
+   ${flow([["inquilino","ingresa clave","1","n"],["clave","puede ser válida o inválida","2","b"],["clave válida","causa cerradura abierta","3","g"],["clave inválida","puede indicar ataque de diccionario","4","r"],["ataque","se previene con un límite de intentos","5","y"]])}
+   ${box("info","La lección","<p>Lo que parecía sencillo se vuelve complejo: hay que conocer hasta las partes de la cerradura. Por eso se modela el dominio antes de programar.</p>")}`},
+  ],
+  traps:["<b>Complejo ≠ complicado:</b> complejo = muchas partes simples relacionadas; complicado = mal explicado.", "<b>Cliente ≠ usuario:</b> el cliente tiene la necesidad; el usuario interactúa.", "<b>1.ª ley:</b> aprender el dominio · <b>2.ª ley:</b> escribir para las personas.", "<b>Actores</b> = externos y visibles; <b>conceptos</b> = internos e invisibles.", "El cliente dice <b>qué</b> necesita, no <b>cómo</b> construirlo.", "A mano mientras se discute; <b>UML por computador</b> cuando hay consenso."],
+  self:[["¿Qué produce «divide y vencerás» con un experto?", "Un modelo del dominio del problema."], ["¿El Bookkeeper del cajero es actor o concepto?", "Concepto: interno e imaginario."], ["¿Qué es la deuda técnica?", "El costo acumulado de los atajos que nadie corrigió."], ["¿Qué lección deja el árbol del columpio?", "Cada área entiende distinto: hay que comunicarse y acordar."], ["¿Cómo se previene el ataque de diccionario?", "Con un límite de intentos fallidos."], ["Diferencia entre cliente y usuario", "El cliente tiene la necesidad y paga; el usuario interactúa con el sistema."]],
+  quiz:[
+   {q:"Un sistema con muchas partes simples que dependen unas de otras es…", a:"Complejo", w:["Complicado","Monolítico","Desacoplado"], ex:"Complejo = muchas partes simples relacionadas. Complicado = mal entendido o mal explicado.", hint:"¿El problema está en las partes o en cómo se explicaron?"},
+   {q:"En el cajero automático, el «Bookkeeper» que anota la transacción es…", a:"Un concepto interno del modelo", w:["Un actor externo del sistema","El usuario final del cajero","Un stakeholder del banco"], ex:"Trabaja dentro del sistema y es imaginario: no existe una persona anotando dentro del cajero.", hint:"¿Está afuera interactuando o adentro haciendo funcionar el sistema?"},
+   {q:"¿Qué dice la primera ley de la ingeniería de software?", a:"Hay que aprender el dominio del problema", w:["El software se escribe para las personas","El código debe probarse antes de entregarse","El cliente decide cómo se construye"], ex:"No se puede resolver un problema que no se entiende. La segunda ley es la de escribir para las personas.", hint:"Es la que va antes de escribir cualquier línea."},
+   {q:"¿Por qué la deuda técnica se compara con la rana en agua hirviendo?", a:"Los atajos no tienen castigo inmediato", w:["Porque siempre aparece en producción","Porque la causan los clientes impacientes","Porque solo afecta a los sistemas viejos"], ex:"Cada atajo parece inofensivo; cuando la deuda se nota, ya es enorme.", hint:"La rana no salta porque el cambio es lento."},
+   {q:"¿Cuándo se pasa de diagramas a mano a UML por computador?", a:"Cuando el diseño tiene consenso", w:["Desde la primera reunión","Cuando el cliente lo pide","Al terminar el código"], ex:"Al inicio conviene lo informal: barato de cambiar. Pulir en UML vale la pena cuando el diseño se estabilizó.", hint:"¿Vale la pena pulir algo que todavía va a cambiar?"},
+  ]},
+
+{ id:"m2", s:"Proceso", n:"02", name:"Proceso y ciclo de vida", week:"Semana 1",
+  desc:"Etapas del desarrollo, cascada vs iterativo vs ágil, iteración e incremento, el SDLC y cómo se estima.",
+  slides:[
+  {t:"Proceso y ciclo de vida", cover:true, h:`<p class="lead">Cómo se organiza el trabajo de punta a punta: qué etapas hay, en qué orden y por qué hoy se trabaja en vueltas cortas.</p><div class="chips"><span class="chip">cascada</span><span class="chip">espiral</span><span class="chip">iterativo</span><span class="chip">SDLC</span><span class="chip">velocidad</span></div>`},
+  {k:"Métodos", t:"Cascada, iterativo y ágil", h:`
+   ${tbl(["Método","Cómo funciona","Problema o ventaja"],[["<b>Cascada</b>","Requisitos → diseño → código → pruebas, sin volver atrás","El cliente no participa hasta el final: «esto no era lo que necesitaba»"],["<b>Espiral</b> (Boehm, 1988)","Vueltas con análisis de <b>riesgos</b> y <b>prototipos</b>","Aún no es ágil"],["<b>Iterativo e incremental</b>","Mini proyectos que entregan incrementos","Trabajo en paralelo y corrección en cada vuelta"],["<b>Ágil</b>","Retroalimentación continua del usuario","El cliente ve avances seguido"]])}
+   ${box("an","Analogía","<p>Cascada es tirarse por una cascada: no puedes subir. Ágil es mostrarle el plato al comensal mientras cocinas.</p>")}`},
+  {k:"Vocabulario", t:"Iteración, incremento e hito", h:`
+   ${tbl(["Término","Significa"],[["<b>Iteración</b>","Una vuelta con duración fija (ej. 2 semanas)"],["<b>Incremento</b>","Lo que se entrega funcionando al terminarla"],["<b>Hito</b>","Objetivo que cierra una fase"],["<b>Afinamiento</b>","Corregir en la siguiente vuelta lo que salió mal"]])}
+   ${box("info","USDP (proceso unificado)","<p>4 fases: <b>inicio, elaboración, construcción, transición</b>. 5 workflows por iteración: requisitos, análisis, diseño, implementación, pruebas.</p>")}`},
+  {k:"SDLC", t:"El ciclo de vida del software", h:`
+   <p>Requisitos → análisis → diseño → implementación → pruebas → despliegue → mantenimiento, y vuelve a empezar con nuevas funciones.</p>
+   ${tbl(["Etapa","Quién","Qué sale"],[["Requisitos","Product Owner con el cliente","El Product Backlog"],["Análisis y diseño","Analistas y arquitecto","Arquitectura y diagramas"],["Implementación","Desarrolladores","El código"],["Pruebas","El equipo o QA","Unitarias, de integración, de rendimiento"],["Despliegue","—","En la nube o un instalador"],["Mantenimiento","—","Errores y funciones nuevas → nuevo ciclo"]])}
+   ${box("acc","SDP ≠ SDLC","<p><b>SDP</b> (proceso): qué, quién, cuándo y cómo. <b>SDLC</b> (ciclo de vida): las etapas de requisitos a mantenimiento.</p>")}`},
+  {k:"Estimación", t:"Medir y estimar el trabajo", h:`
+   <p>El software es invisible, así que se estima por partes pequeñas y parecidas.</p>
+   ${tbl(["Fórmula","Ejemplo"],[["<b>Tamaño total</b> = suma de los puntos","4 + 7 + 7 + 6 + 3 + 2 + 10 + 6 + 6 = 51 puntos"],["<b>Duración</b> = tamaño ÷ velocidad","51 ÷ 10 puntos por semana = 5,1 → ≈ 6 semanas"]])}
+   ${box("info","Lista ordenada","<p>En ágil el cliente no pone «alta» o «baja»: <b>ordena</b> la lista. Lo que ya entró a la iteración no se re-prioriza.</p>")}`},
+
+  {k:"Procesos", t:"Los procesos de desarrollo (SDP)", h:`
+   <p>Un <b>SDP</b> responde qué se hace, quién, cuándo y cómo. Todos comparten: especificación → análisis y diseño → desarrollo → validación → evolución.</p>
+   ${flow([["Cascada","una sola caída, sin volver","siglo XX","r"],["Espiral","riesgos + prototipos","1988","y"],["Iterativo","mini proyectos e incrementos","paralelo","b"],["USDP","casos de uso + arquitectura","4 fases","p"],["Ágil","feedback continuo","hoy","g"]])}
+   ${box("an","El cono de incertidumbre","<p>En cascada el error de estimación baja <b>poco a poco</b>. En ágil baja <b>en saltos</b>: cada iteración terminada da información de golpe.</p>")}`},
+  {k:"Diseño", t:"Front-end, back-end y especialidades", h:`
+   <div class="cols">${box("info","Front-end","<p>Lo que ve el usuario: HTML (estructura), CSS (estilo), JavaScript/React (interacción).</p>")}${box("an","Back-end","<p>Lo que no ve: lógica, servidor, base de datos.</p>")}</div>
+   <p>Ramas de la profesión: analista, arquitecto, desarrollador, tester, bases de datos, UX. Antes del ciclo: idea → <b>estudio de factibilidad</b> → aprobación → <b>caso de negocio</b>.</p>`},
+  ],
+  traps:["<b>SDP</b> = proceso (qué, quién, cuándo, cómo) · <b>SDLC</b> = ciclo de vida.", "<b>Cascada</b>: sin volver atrás y el cliente no participa hasta el final.", "<b>Espiral</b> agrega riesgos y prototipos.", "<b>Iteración</b> = la vuelta · <b>incremento</b> = lo funcional que entrega.", "USDP: inicio, elaboración, construcción, transición.", "<b>Implementación = construcción.</b> Mantenimiento reinicia el ciclo."],
+  self:[["¿Por qué fracasaba la cascada?", "El cliente no participaba hasta el final."], ["¿Qué agregó el espiral?", "Análisis de riesgos y prototipos."], ["Iteración vs incremento", "La vuelta con tiempo fijo vs lo funcional que entrega."], ["Fases del USDP", "Inicio, elaboración, construcción, transición."], ["¿Qué produce el Product Owner en requisitos?", "El Product Backlog."], ["Duración = …", "Tamaño total ÷ velocidad."]],
+  quiz:[
+   {q:"¿Cuál era el gran problema del modelo en cascada?", a:"El cliente no participaba hasta el final", w:["No tenía etapa de pruebas","Era demasiado rápido para equipos grandes","No permitía documentar el sistema"], ex:"Recibía el producto meses después y no era lo que necesitaba. Por eso nació la retroalimentación continua.", hint:"¿Quién veía el producto y cuándo?"},
+   {q:"¿Qué agregó el modelo en espiral?", a:"Análisis de riesgos y prototipos", w:["Sprints de dos semanas","Historias de usuario","Integración continua en GitLab"], ex:"Boehm (1988) introdujo vueltas con evaluación de riesgos y prototipos que se muestran al cliente.", hint:"Piensa en qué se evalúa en cada vuelta."},
+   {q:"¿Qué diferencia una iteración de un incremento?", a:"La iteración es la vuelta; el incremento, lo entregado", w:["La iteración es lo entregado; el incremento, la vuelta","Son sinónimos en el proceso unificado","El incremento es solo el último entregable"], ex:"La iteración tiene duración fija; el incremento es lo que queda funcionando al terminarla.", hint:"Una es tiempo y la otra es producto."},
+   {q:"51 puntos de trabajo y una velocidad de 10 puntos por semana. ¿Cuánto dura?", a:"Unas 6 semanas", w:["Unas 5 semanas","Unas 10 semanas","Unas 51 semanas"], ex:"51 ÷ 10 = 5,1. Como no hay «media semana» de entrega, se redondea hacia arriba: 6.", hint:"Duración = tamaño ÷ velocidad, y luego redondea."},
+   {q:"¿Qué etapa viene después del despliegue?", a:"Mantenimiento, que reinicia el ciclo", w:["Pruebas de aceptación del cliente","Análisis de requisitos nuevos","Diseño de la arquitectura final"], ex:"Con el uso aparecen errores y funciones nuevas, y eso arranca otra vuelta del ciclo.", hint:"¿Qué pasa con un programa que ya está en uso?"},
+  ]},
+
+{ id:"m3", s:"Git", n:"03", name:"Git y control de versiones", week:"Semana 1",
+  desc:"La parábola de Git, las zonas, los comandos que usas cada día y las versiones modernas que pregunta el quiz.",
+  slides:[
+  {t:"Git y control de versiones", cover:true, h:`<p class="lead">Una máquina del tiempo para tu código. Si entiendes por qué Git funciona así, los comandos se vuelven obvios.</p><div class="chips"><span class="chip">commit</span><span class="chip">staging</span><span class="chip">ramas</span><span class="chip">merge</span><span class="chip">switch / restore</span></div>`},
+  {k:"Base", t:"Git no es GitHub", h:`
+   <div class="cols">${box("acc","Git","<p>La herramienta que instalas. Creada por <b>Linus Torvalds en 2005</b>, cuando BitKeeper dejó de ser gratis para Linux. Es <b>distribuido</b>: cada persona tiene el historial completo.</p>")}
+   ${box("info","GitHub · GitLab","<p>Plataformas en internet que guardan tus repositorios para compartir. En el curso se usa <b>GitLab</b>.</p>")}</div>`},
+  {k:"La parábola", t:"Cómo lo inventarías tú", h:`
+   ${tbl(["Problema","Solución","Nombre en Git"],[["Volver a versiones anteriores","Una foto del proyecto al terminar cada cosa","<b>Commit</b>"],["Saber qué tiene cada foto","Un resumen con la fecha","<b>Mensaje</b>"],["Arreglar un bug viejo sin perder lo nuevo","Cada foto apunta a su padre: un árbol","<b>Ramas</b>"],["Dos personas crean «la foto 113»","Autor + hash único de 40 caracteres","<b>SHA-1</b>"],["Combinar dos ramas","Una foto con dos padres","<b>Merge</b>"],["Elegir qué entra en la foto","Una zona intermedia","<b>Staging</b>"]])}
+   ${box("ok","Casi imposible perder trabajo","<p>Una rama es solo un <b>puntero</b> al último commit. Borrarla no borra los commits.</p>")}`},
+  {k:"Zonas", t:"Del borrador a GitLab", h:`${flow([["Directorio de trabajo","tu borrador: lo que editas","1","n"],["Staging","lo que entra en la próxima foto · git add","2","y"],["Repositorio .git","los commits · git commit","3","g"],["Remoto","GitLab / GitHub · git push","4","b"]])}
+   ${box("an","Analogía contable","<p>El directorio de trabajo es tu borrador de asientos; el staging, lo que marcas para contabilizar; el commit, <b>cerrar el comprobante</b> con fecha, autor y descripción.</p>")}`},
+  {k:"Comandos", t:"Los de todos los días", h:`${sh(`
+git init   # convierte la carpeta en repositorio
+git add .   # todo al staging
+git commit -m "Reto del cap. 5"   # toma la foto
+git log --oneline   # historial resumido
+git switch -c feature/menu   # crea la rama y se cambia (antes: checkout -b)
+git switch main   # cambia de rama
+git merge feature/menu   # fusiona en la rama donde estás
+git branch -d feature/menu   # borra la rama ya fusionada
+git remote add origin URL   # conecta con GitLab
+git push -u origin main   # sube; luego basta con git push`, "Terminal — git")}`},
+  {k:"Quiz de Git", t:"Lo que pregunta el quiz", h:`
+   ${tbl(["Pregunta típica","Respuesta"],[["¿switch o checkout para cambiar de rama?","<code>switch</code>, la versión moderna"],["¿Cómo deshago un <code>git add .</code>?","<code>git restore --staged .</code> (antes: <code>git reset .</code>)"],["¿<code>git branch rama</code> me mueve?","No: la crea y te quedas donde estabas"],["¿<code>remote add</code> o <code>set-url</code>?","<code>add</code> crea el remoto; <code>set-url</code> cambia uno que ya existe"],["¿Qué es una rama en Jala?","Una secuencia de commits"]])}
+   ${box("bad","Trampas","<p><code>git commit -am</code> no incluye archivos nuevos. <code>git restore .</code> borra lo que no tenía commit. Para hacer merge, párate en la rama que <b>recibe</b>.</p>")}`},
+
+  {k:"Ejemplo completo", t:"Tu repositorio de Game Code de punta a punta", h:`${sh(`
+git config --global user.name "Tu Nombre"   # una vez por PC
+git init
+git add .
+git commit -m "Estructura inicial del repo"
+git switch -c fundamentos-cap05       # rama del capítulo
+git add . && git commit -m "Reto sin mirar del capítulo 5"
+git switch main
+git merge fundamentos-cap05
+git branch -d fundamentos-cap05       # la rama ya cumplió
+git remote add origin https://github.com/juseval/gamecode.git
+git branch -M main
+git push -u origin main`, "Terminal — gamecode")}`},
+  {k:"Supervivencia", t:"Vim y buenas prácticas", h:`
+   <div class="cols">${tbl(["Tecla","En Vim"],[["<kbd>i</kbd>","Modo insertar"],["<kbd>Esc</kbd>","Salir del modo insertar"],["<code>:wq</code>","Guardar y salir"],["<code>:q!</code>","Salir sin guardar"],["<kbd>q</kbd>","Salir de git log"]])}
+   ${box("ok","Buenas prácticas","<ul><li>Nunca trabajes directo en <code>main</code>: rama → merge.</li><li>Mensajes cortos y significativos.</li><li>Commit antes de cambiar de rama.</li><li>La carpeta <code>.git</code> no se toca a mano.</li></ul>")}</div>
+   ${box("info","Vim se abre con…","<p><code>git commit</code> sin <code>-m</code>, <code>git commit --amend</code> y algunos <code>git merge</code>. Para evitarlo: <code>git commit --amend -m \"nuevo mensaje\"</code>.</p>")}`},
+  ],
+  traps:["<b>Git ≠ GitHub/GitLab</b>: herramienta vs plataforma.", "<code>git add</code> no guarda en el historial: solo prepara.", "<code>git commit -am</code> <b>no incluye archivos nuevos</b>.", "<code>git restore .</code> borra lo que no tenía commit.", "Una rama es un <b>puntero</b>; un merge tiene <b>dos padres</b>.", "Si salen <code>switch</code> y <code>checkout</code>, marca <b>switch</b>.", "<code>remote add</code> crea; <code>set-url</code> cambia uno existente."],
+  self:[["¿Quién creó Git y cuándo?", "Linus Torvalds, 2005."], ["¿Qué es un commit en la parábola?", "Una foto completa con mensaje, fecha, autor y puntero a su padre."], ["¿Para qué sirve el staging?", "Para elegir qué entra en la próxima foto."], ["¿Cómo deshago un git add .?", "git restore --staged . (o git reset .)."], ["¿Cómo creas una rama y te mueves a ella?", "git switch -c nombre."], ["¿Qué pasa si borras una rama?", "Se borra el puntero; los commits siguen."]],
+  quiz:[
+   {q:"Quieres cambiarte a la rama main con el comando moderno. ¿Cuál usas?", a:"git switch main", w:["git checkout main","git branch main","git merge main"], ex:"Desde Git 2.23, switch cambia de rama y restore descarta cambios. checkout sigue funcionando, pero es el viejo.", hint:"El quiz premia el comando más nuevo."},
+   {q:"¿Qué hace git branch feature/login?", a:"Crea la rama y te deja donde estabas", w:["Crea la rama y te cambia a ella","Borra la rama si ya existía","Lista las ramas que existen"], ex:"Para crear y moverte a la vez se usa git switch -c feature/login.", hint:"¿Algún comando te movió de rama?"},
+   {q:"Hiciste git add . por error. ¿Cómo lo deshaces sin perder los cambios?", a:"git restore --staged .", w:["git restore .","git commit --amend","git branch -d ."], ex:"Saca los archivos del staging y los cambios siguen en tu carpeta. git restore . sí los descarta.", hint:"Quieres sacar del escenario, no borrar el borrador."},
+   {q:"¿Qué tiene de especial un commit de merge?", a:"Tiene dos padres", w:["No tiene mensaje","Borra la rama de origen","Solo existe en el remoto"], ex:"Une dos historias: por eso apunta a los dos commits que combina.", hint:"¿De cuántas ramas viene?"},
+   {q:"git commit -am «mensaje» con un archivo recién creado…", a:"No incluye el archivo nuevo", w:["Lo incluye junto con los demás","Da error y no hace el commit","Lo sube directo al remoto"], ex:"-a solo toma archivos que Git ya sigue. Un archivo nuevo necesita git add primero.", hint:"¿Git conocía ese archivo antes?"},
+  ]},
+
+{ id:"m4", s:"Requisitos", n:"04", name:"Ingeniería de requisitos", week:"Semana 2",
+  desc:"Por qué los requisitos son lo más caro de equivocar, funcionales y no funcionales, stakeholders y cómo validarlos.",
+  slides:[
+  {t:"Ingeniería de requisitos", cover:true, h:`<p class="lead">Decidir qué construir es la parte más difícil. Un error aquí cuesta hasta 100 veces más si se descubre tarde.</p><div class="chips"><span class="chip">80 % de los problemas</span><span class="chip">RF · RNF</span><span class="chip">FURPS+</span><span class="chip">stakeholders</span><span class="chip">validación</span></div>`},
+  {k:"Por qué", t:"El dato que más pesa", h:`
+   ${box("bad","La crisis del software","<p>Cerca del <b>80 %</b> de los problemas venían de los requisitos. Arreglar un error de requisitos después del desarrollo puede costar <b>100 veces</b> más.</p>")}
+   <p><b>Requisito:</b> una condición o capacidad que el sistema debe cumplir. Dice <b>qué</b> se necesita, nunca <b>cómo</b> se programa.</p>
+   ${box("info","Problema ≠ requisito","<p>El cliente trae problemas. «Llego tarde al trabajo» puede ser por el tráfico, la ruta o salir tarde: según la <b>causa</b>, cambia la solución.</p>")}`},
+  {k:"Proceso", t:"Cómo se trabajan", h:`
+   <ol><li><b>Elicitación:</b> ayudar al cliente a definir qué necesita.</li><li><b>Análisis:</b> ¿es viable?, ¿qué falta?</li><li><b>Especificación:</b> documentarlo claro y completo.</li><li><b>Validación y gestión:</b> ¿es lo que quiere?, controlar los cambios.</li></ol>
+   ${box("acc","Política comercial","<p>«3 intentos fallidos y se bloquea» lo decide el <b>negocio</b>, no el programador. Se hace explícito para que el cliente decida y no se «quema» en el código.</p>")}`},
+  {k:"Tipos", t:"Funcionales y no funcionales", h:`
+   <div class="cols">${box("ok","Funcional: qué hace","<p>El sistema debe registrar la entrada de un vehículo por su placa.</p>")}
+   ${box("info","No funcional: qué tan bien","<p>Si el usuario escribe una opción inválida, ve un mensaje claro y vuelve al menú (usabilidad).</p>")}</div>
+   ${tbl(["FURPS+","Significa"],[["F","Funcionalidad (y seguridad)"],["U","Usabilidad"],["R","Confiabilidad (reliability)"],["P","Rendimiento (performance)"],["S","Soporte"]])}
+   <p>En el requisito funcional va lo que el cliente entiende: nada de lenguaje, base de datos ni detalles técnicos.</p>`},
+  {k:"Personas", t:"Stakeholders y el documento", h:`
+   <p><b>Stakeholder:</b> todo el que es afectado por el sistema e influye en sus requisitos: usuarios, gerentes, clientes, reguladores, quienes lo mantienen.</p>
+   ${tbl(["IEEE 830 (SRS)"],[["1. Introducción: propósito, alcance, definiciones"],["2. Descripción general: usuarios, limitaciones, suposiciones"],["3. Requisitos específicos: funcionales y no funcionales"]])}
+   ${box("info","En GitLab","<p>Plan → Requirements → New requirement. Un requisito se abre en varias historias de usuario.</p>")}`},
+  {k:"Validar", t:"Revisar que estén bien", h:`
+   ${tbl(["Chequeo","Pregunta"],[["Validez","¿Apoya lo que el cliente necesita?"],["Consistencia","¿Hay conflictos entre requisitos?"],["Completitud","¿Están todas las funciones?"],["Realismo","¿Se puede con la tecnología y el presupuesto?"],["Verificabilidad","¿Se puede probar?"]])}
+   ${box("ok","Pruebas de aceptación","<p>Las define el <b>cliente</b>, durante todo el proyecto. En historias de usuario se llaman <b>criterios de aceptación</b>.</p>")}`},
+
+  {k:"Análisis", t:"Preguntas que salen de un requisito", h:`
+   <p>Requisito: <i>«un intruso no podrá adivinar la llave»</i>. El análisis no es exhaustivo, pero no se puede evitar:</p>
+   <ul><li>¿Qué diferencia un error del usuario de un ataque? → un <b>umbral</b> de intentos (p. ej. 3).</li><li>¿Se puede usar la llave mecánica si el sistema está bloqueado?</li><li>¿El teclado se ilumina siempre o solo de noche? ¿Qué es más rentable?</li><li>Si se va la luz, ¿la puerta queda armada o desarmada?</li></ul>
+   ${tbl(["Mide","Cómo"],[["Velocidad","Transacciones por segundo, tiempo de respuesta"],["Facilidad de uso","Tiempo de entrenamiento, número de ayudas"],["Confiabilidad","Tiempo medio entre fallos"],["Robustez","Tiempo para recuperarse de un fallo"]])}`},
+  {k:"Capstone", t:"Los requisitos de ParkFlow", h:`
+   ${flow([["Check-in","entrada por placa","RF","g"],["Check-out","salida","RF","g"],["Ocupación","espacios libres y ocupados","RF","b"],["Historial","movimientos","RF","b"],["Validaciones","entradas correctas","RF","y"],["Volver al menú","desde cualquier parte","RNF","p"]])}
+   ${box("info","Perdurable vs volátil","<p>Perdurable: del dominio (un hospital siempre tendrá médicos). Volátil: cambia con políticas o con el uso. La <b>matriz de rastreo</b> dice de qué depende cada requisito y de dónde salió.</p>")}`},
+  ],
+  traps:["El cliente trae <b>problemas</b>, no requisitos: busca la causa.", "Un requisito dice <b>qué</b>, nunca <b>cómo</b>.", "<b>Funcional</b> = qué hace · <b>No funcional</b> = qué tan bien (usabilidad, rendimiento).", "Orden: elicitación → análisis → especificación → validación.", "Un error de requisitos tarde puede costar <b>100×</b>.", "Las pruebas de aceptación las hace el <b>cliente</b>, durante todo el proyecto."],
+  self:[["¿Qué porcentaje de problemas venía de requisitos?", "Cerca del 80 %."], ["Componentes de la ingeniería de requisitos", "Elicitación, análisis, especificación, validación."], ["RF y RNF del parking", "RF: registrar entrada por placa · RNF: mensaje claro ante una opción inválida."], ["¿Qué es un stakeholder?", "Cualquiera afectado que influye en los requisitos."], ["Los 4 chequeos", "Validez, consistencia, completitud, realismo."], ["¿Qué es FURPS+?", "Funcionalidad, usabilidad, confiabilidad, rendimiento, soporte."]],
+  quiz:[
+   {q:"«La autenticación debe tardar menos de 4 segundos» es un requisito…", a:"No funcional, de rendimiento", w:["Funcional, porque habla de autenticar","No funcional, de usabilidad","Funcional, porque lo pide el cliente"], ex:"No dice qué hace el sistema sino qué tan bien lo hace: es una restricción de rendimiento.", hint:"¿Describe una acción o una restricción sobre la acción?"},
+   {q:"¿Qué porcentaje de los problemas de la crisis del software venía de los requisitos?", a:"Cerca del 80 %", w:["Cerca del 20 %","Cerca del 50 %","Cerca del 100 %"], ex:"Por eso Brooks dijo que lo más difícil es decidir qué construir.", hint:"Es la gran mayoría."},
+   {q:"Bloquear la cerradura tras 3 intentos fallidos es una decisión de…", a:"El negocio: es una política comercial", w:["El programador, por seguridad","El arquitecto, por diseño","El tester, después de probar"], ex:"Se hace explícita para que el cliente participe y para que el número se pueda cambiar sin reescribir el código.", hint:"¿A quién le afecta si son 3 o 5 intentos?"},
+   {q:"¿Quién define las pruebas de aceptación?", a:"El cliente, durante todo el proyecto", w:["El equipo de QA, al final","El Scrum Master, en el planning","El programador, al terminar"], ex:"El cliente dice qué situación debe pasar o fallar. En ágil son los criterios de aceptación.", hint:"¿Quién acepta el producto?"},
+   {q:"Un requisito bien escrito dice…", a:"Qué necesita el sistema, no cómo hacerlo", w:["Cómo se programa la funcionalidad","Qué lenguaje y base de datos usar","Cuánto tiempo toma desarrollarlo"], ex:"El cómo pertenece al diseño. Mezclarlo limita las soluciones posibles.", hint:"¿Es tarea del cliente o del equipo decidir el lenguaje?"},
+  ]},
+
+{ id:"m5", s:"Historias", n:"05", name:"Historias de usuario y priorización", week:"Semanas 2 y 3",
+  desc:"Como… quiero… para…, INVEST, criterios de aceptación con Gherkin, épicas, MoSCoW y el MVP.",
+  slides:[
+  {t:"Historias de usuario y priorización", cover:true, h:`<p class="lead">Así se escriben los requisitos en ágil: una tarjeta corta desde el usuario que invita a conversar, y una prioridad clara para saber qué sale primero.</p><div class="chips"><span class="chip">3W · 3C</span><span class="chip">INVEST</span><span class="chip">Gherkin</span><span class="chip">épicas</span><span class="chip">MoSCoW</span><span class="chip">MVP</span></div>`},
+  {k:"Formato", t:"Como… quiero… para…", h:`
+   ${tbl(["Parte","Pregunta","Ejemplo del parking"],[["<b>Como</b> ‹rol›","¿Quién? (Who)","Como cliente del parking"],["<b>quiero</b> ‹acción›","¿Qué? (What)","quiero hacer el check-in de mi auto"],["<b>para</b> ‹beneficio›","¿Para qué? (Why)","para ocupar un espacio"]])}
+   <div class="cols">${box("bad","Mal","<p>«Como desarrollador, quiero persistir los datos». El desarrollador no es usuario: eso es una <b>tarea</b>. Tampoco vale «Como sistema…».</p>")}
+   ${box("ok","Las 3C","<p><b>Card</b> (la tarjeta) · <b>Conversation</b> (se aclara hablando) · <b>Confirmation</b> (criterios de aceptación).</p>")}</div>`},
+  {k:"Calidad", t:"INVEST: una buena historia", h:`
+   ${tbl(["Letra","Significa"],[["<b>I</b>","Independiente: no depende de otra"],["<b>N</b>","Negociable: los detalles se ajustan"],["<b>V</b>","Valiosa: aporta valor real"],["<b>E</b>","Estimable: se puede estimar el esfuerzo"],["<b>S</b>","Small: cabe en un sprint de 1 o 2 semanas"],["<b>T</b>","Testeable: tiene criterios verificables"]])}
+   ${box("info","Origen","<p>Nació en eXtreme Programming (XP). Mike Cohn la popularizó con INVEST.</p>")}`},
+  {k:"Confirmación", t:"Criterios de aceptación y Gherkin", h:`
+   <p>Dicen cuándo la historia está terminada. Se definen <b>antes</b> de programar. Si salen más de 5, conviene dividirla.</p>
+   ${gk(`Escenario: placa con formato inválido
+Dado que el operario está en "Registrar entrada"
+Cuando escribe la placa 1234
+Entonces ve "Formato de placa inválido: usa 3 letras y 3 números. Ejemplo: ABC123"
+Y puede escribirla de nuevo o presionar 0 para volver al menú`)}
+   ${box("acc","Gherkin","<p><b>Dado</b> = contexto · <b>Cuando</b> = evento · <b>Entonces</b> = resultado esperado.</p>")}`},
+  {k:"Jerarquía", t:"Tema, épica, historia y tarea", h:`
+   ${tbl(["Nivel","Qué es","Ejemplo"],[["<b>Tema</b>","Colección de épicas de un subsistema","Gestión del parqueadero"],["<b>Épica</b>","Historia grande que no cabe en un sprint","Épica 1 · Registro de ingreso"],["<b>Historia</b>","Cabe en un sprint y aporta valor","Registrar la entrada por placa"],["<b>Tarea</b>","El cómo técnico dentro de una historia","Clase Espacio y su validación"]])}
+   <p>Formas de dividir: por pasos del flujo, reglas de negocio, flujo feliz e infeliz, operaciones CRUD, roles.</p>`},
+  {k:"Prioridad", t:"MoSCoW y el MVP", h:`
+   ${tbl(["Prioridad","Significa","Parking"],[["<b>Must</b>","Sin esto no funciona","Entrada, salida, validaciones"],["<b>Should</b>","Importante, pero funciona sin esto","Confirmaciones, editar una placa"],["<b>Could</b>","Una mejora","Mapa de ocupación con colores"],["<b>Won't</b>","No en esta versión","Chatbot, pagos, reservas"]])}
+   ${box("an","La hamburguesa","<p>Must: carne y pan. Could: lechuga y queso. Won't: cebolla.</p>")}
+   ${box("acc","Reglas del curso","<p><b>MVP = la suma de los Must.</b> Todo lo que aparece en el menú es Must. Nada que dependa de una restricción (pagos, login, reservas) puede ser Must.</p>")}`},
+
+  {k:"Escribirlas", t:"Canvas PBB: de la persona a la historia", h:`
+   ${flow([["Persona","nombre, perfil, qué espera","1","b"],["Funcionalidad","qué intenta hacer, retos y beneficios","2","p"],["PBI","los pasos: una acción del usuario","3","y"],["Historia","persona + PBI + beneficio","4","g"]])}
+   ${box("an","Ejemplo","<p>Persona <b>Ponente</b> → funcionalidad <i>Publicar una charla</i> → historias: acceder a su escritorio, publicar trabajos, vincular una presentación externa.</p>")}`},
+  {k:"Dividir", t:"Slicing: historias más pequeñas", h:`
+   ${tbl(["Por…","Ejemplo"],[["Pasos del flujo","Iniciar sesión → revisar pedido → pagar → correo"],["Reglas de negocio","Rechazar pedidos de menos de 10 USD"],["Flujo feliz / infeliz","Iniciar sesión · recuperar contraseña"],["Operaciones CRUD","Crear · leer · actualizar · eliminar"],["Roles","Lector · editor · administrador"],["Criterios de aceptación","Un criterio = una historia más pequeña"]])}
+   ${box("acc","Pistas de la practitioner","<p>Registrar, listar y buscar suelen ser <b>Must</b>; editar y eliminar, <b>Should</b>. Cada épica con al menos un Must. Nada de «Como sistema…» ni «usuario» a secas.</p>")}`},
+  ],
+  traps:["El rol es quien <b>usa</b> la app, no quien paga.", "«Como desarrollador…» es una <b>tarea</b>, no una historia.", "No olvides el <b>para qué</b>.", "Más de <b>5 criterios</b> → divide la historia.", "<b>Won't</b> = no en esta versión, no «nunca».", "Todo lo del <b>menú es Must</b>; nada de restricciones (pagos, login) es Must.", "<b>MVP</b> = la suma de los Must."],
+  self:[["Plantilla de una historia", "Como ‹rol› quiero ‹acción› para ‹beneficio›."], ["¿Qué es INVEST?", "Independiente, Negociable, Valiosa, Estimable, Small, Testeable."], ["Las 3C", "Card, Conversation, Confirmation."], ["Épica vs tarea", "Historia grande que se divide vs el cómo técnico dentro de una historia."], ["4 formas de dividir una historia", "Pasos del flujo, reglas, feliz/infeliz, CRUD (también roles, datos…)."], ["¿Qué prioridad tiene una confirmación?", "Should."]],
+  quiz:[
+   {q:"«Como desarrollador, quiero crear la vista del menú». ¿Qué tiene de malo?", a:"Es una tarea técnica, no una historia", w:["Le falta la parte del para qué","Es demasiado grande para un sprint","Debería ser una épica del menú"], ex:"El desarrollador no usa la app. Corregida: Como cliente, quiero ver las opciones del menú para elegir qué hacer.", hint:"¿Quién usa la aplicación?"},
+   {q:"En INVEST, ¿qué significa la S?", a:"Small: cabe en un sprint", w:["Simple: sin criterios","Scrum: va en el backlog","Segura: sin fallos"], ex:"Pequeña: se completa en un sprint de 1 o 2 semanas.", hint:"Piensa en el tamaño."},
+   {q:"En un escenario Gherkin, ¿qué va después de «Cuando»?", a:"«Entonces», con el resultado esperado", w:["«Dado», con el contexto","«Y», con otra condición previa","«Para», con el beneficio"], ex:"Dado (contexto) → Cuando (evento) → Entonces (resultado).", hint:"Contexto, evento y…"},
+   {q:"Una confirmación con la placa y el espacio asignado es, según la practitioner…", a:"Should", w:["Must","Could","Won't"], ex:"La app funciona sin ella, pero es muy importante tenerla.", hint:"¿La app deja de funcionar sin ese mensaje?"},
+   {q:"¿Qué es el MVP en el curso?", a:"La suma de todas las historias Must", w:["La primera historia del sprint","La historia con más puntos","Las historias del Sprint Goal"], ex:"Es la versión más pequeña que ya funciona y que sale sí o sí.", hint:"Mínimo y viable: ¿qué es lo indispensable?"},
+  ]},
+
+{ id:"m6", s:"Scrum", n:"06", name:"Ágil y Scrum", week:"Semanas 2 y 3",
+  desc:"Partir el trabajo por el problema, la Ley de Conway, el Manifiesto Ágil y Scrum: roles, artefactos y eventos.",
+  slides:[
+  {t:"Ágil y Scrum", cover:true, h:`<p class="lead">Lo ágil nació porque el cliente no participaba. Scrum lo vuelve práctico con pocos roles, pocos artefactos y eventos fijos.</p><div class="chips"><span class="chip">partición del problema</span><span class="chip">Conway</span><span class="chip">Manifiesto 2001</span><span class="chip">roles</span><span class="chip">artefactos</span><span class="chip">eventos</span></div>`},
+  {k:"Equipo", t:"Dividir por el problema, no por la capa", h:`
+   ${tbl(["","Por la solución (capas)","Por el problema (vertical)"],[["Cómo se corta","UI, lógica, BD, docs","Subproblemas del usuario"],["Comunicación","Muy alta","Baja: cada subgrupo es autónomo"],["Si uno falla","Cae todo","Los demás siguen entregando"],["Qué aprende cada uno","Solo su capa","Todo el ciclo"]])}
+   ${box("acc","Ley de Conway (1968)","<p>Los sistemas copian la estructura de comunicación de quien los diseña. Si el equipo no se habla, los módulos tampoco.</p>")}`},
+  {k:"Manifiesto", t:"El Manifiesto Ágil (2001)", h:`
+   <p>17 personas en Snowbird, Utah: <b>4 valores</b> y <b>12 principios</b>.</p>
+   ${tbl(["Valoramos más…","…que"],[["Individuos e interacciones","procesos y herramientas"],["Software funcionando","documentación extensiva"],["Colaboración con el cliente","negociación contractual"],["Respuesta ante el cambio","seguir un plan"]])}
+   ${box("bad","Ojo con la lectura","<p>Lo de la derecha <b>también vale</b>. No significa «cero documentación». Y <b>Project Manager ≠ Scrum Master</b>: el primero es de la gestión tradicional (PMBOK).</p>")}`},
+  {k:"Roles", t:"Los roles de Scrum en el curso", h:`
+   ${tbl(["Rol","Qué hace","En el curso"],[["<b>Product Owner</b>","Habla con el cliente y prioriza el Product Backlog. Está dentro del equipo","La practitioner"],["<b>Scrum Master</b>","Dirige los eventos, llena el acta. También programa","Rota cada sprint"],["<b>Desarrolladores</b>","Construyen el producto","Todos"],["<b>Stakeholders</b>","Interesados externos","El profesor = cliente"]])}`},
+  {k:"Artefactos", t:"Artefactos y sus compromisos", h:`
+   ${tbl(["Artefacto","Qué es","Compromiso"],[["<b>Product Backlog</b>","Todas las historias, ordenadas","Product Goal"],["<b>Sprint Backlog</b>","Las escogidas para este sprint, de arriba","Sprint Goal"],["<b>Incremento</b>","Lo terminado y funcionando","Definition of Done"]])}
+   ${box("info","Velocidad","<p>Cuántos puntos termina el equipo por sprint. En el Sprint 1 del curso: mínimo <b>4 historias, 1 por persona</b>, para medirla.</p>")}`},
+  {k:"Eventos", t:"Los eventos del sprint", h:`
+   ${tbl(["Evento","Para qué"],[["<b>Sprint</b>","El contenedor: tiempo fijo con una meta (en el curso, 2 semanas)"],["<b>Sprint Planning</b>","Escoger las historias y refinarlas; definir el Sprint Goal"],["<b>Daily Scrum</b>","10–15 min: ¿qué hice?, ¿qué haré?, ¿qué me bloquea?"],["<b>Sprint Review</b>","Mostrar el incremento al cliente"],["<b>Retrospectiva</b>","Mejorar cómo trabaja el equipo"]])}
+   ${box("acc","Sprint Goal","<p>La historia que sí o sí debe quedar porque más valor da. En el parking: el <b>check-in</b>, no el menú.</p>")}`},
+
+  {k:"Lean", t:"Lean, 5S y Kanban", h:`
+   <div class="cols">${tbl(["5S","Significa"],[["Seiri","Clasificación"],["Seiton","Orden"],["Seiso","Limpieza"],["Seiketsu","Estandarización"],["Shitsuke","Disciplina"]])}
+   ${tbl(["Principio Lean","Idea"],[["Eliminar desperdicios","Quitar lo que no agrega valor"],["Aplazar el compromiso","Decidir lo irreversible tarde, con información"],["Entregar rápido","Ciclos cortos"],["Optimizar el todo","De la idea a la entrega"]])}</div>
+   ${box("bad","Aplazar el compromiso ≠ procrastinar","<p>En Lean significa no tomar decisiones irreversibles sin información suficiente. El consejo de no dejar todo para el domingo va aparte.</p>")}`},
+  {k:"GitLab", t:"Scrum en el Issue Board", h:`
+   <ol><li><b>Plan → Issue boards</b>. La columna <i>Open</i> es el Product Backlog: una issue por historia.</li><li>Las columnas nuevas solo se crean <b>desde un label</b>: crea <code>Sprint Backlog</code> → <b>+ → From label</b>.</li><li>Labels mínimos de prioridad: Must (verde), Should, Could, Won't.</li><li>El responsable va en <b>Assignee</b>.</li></ol>
+   ${code("text","issue.md",`## Historia de usuario
+Como ..., quiero ... para ...
+## Criterios de aceptación
+- ...
+## Tareas
+- ...
+## Resultados esperados
+- ...
+## Preguntas
+- ...`)}`},
+  ],
+  traps:["Dividir <b>por el problema</b> (vertical), no por capas técnicas.", "<b>Project Manager ≠ Scrum Master</b>.", "Manifiesto: <b>2001</b>, 17 personas, 4 valores, 12 principios; lo de la derecha también vale.", "<b>Guía de Scrum ≠ Manifiesto Ágil</b>.", "El PO está <b>dentro</b> del equipo; el cliente es externo.", "Sprint Goal = la historia de <b>más valor</b> (el check-in, no el menú).", "En GitLab las columnas solo se crean <b>desde un label</b>."],
+  self:[["3 problemas de partir por capas", "Sobrecarga de comunicación, dependes del más lento, si uno falla cae todo."], ["¿Qué dice la Ley de Conway?", "El sistema copia la estructura de comunicación del equipo."], ["Los 4 valores del Manifiesto", "Individuos, software funcionando, colaboración con el cliente, respuesta al cambio."], ["PB vs SB", "Todas las historias ordenadas vs las escogidas para este sprint."], ["¿Qué se hace en el Sprint Planning?", "Escoger las historias y refinarlas; definir el Sprint Goal."], ["Compromisos de los artefactos", "PB → Product Goal · SB → Sprint Goal · Incremento → DoD."]],
+  quiz:[
+   {q:"El equipo se reparte en «los de interfaz», «los de lógica» y «los de base de datos». ¿Qué riesgo tiene?", a:"Si un subgrupo falla, cae todo el proyecto", w:["Cada uno aprende todo el ciclo","Hay muy poca comunicación entre ellos","Los módulos quedan demasiado autónomos"], ex:"Partir por la solución crea dependencia del subgrupo más lento y sobrecarga de comunicación.", hint:"¿Qué pasa si «los de base de datos» no entregan?"},
+   {q:"¿Qué dice la Ley de Conway?", a:"El sistema copia la comunicación del equipo", w:["El software siempre crece en complejidad","Agregar gente a un proyecto tarde lo atrasa","Las organizaciones prefieren lo tradicional"], ex:"Por eso la estructura del equipo debe reflejar la del producto.", hint:"Piensa en un espejo."},
+   {q:"En el Manifiesto Ágil, «software funcionando sobre documentación extensiva» significa…", a:"Que la documentación vale, pero menos", w:["Que no se debe documentar nada","Que la documentación va al final","Que solo documenta el Scrum Master"], ex:"Lo de la derecha también tiene valor; se valora más lo de la izquierda.", hint:"La palabra clave es «sobre», no «en vez de»."},
+   {q:"¿Qué artefacto tiene como compromiso la Definition of Done?", a:"El incremento", w:["El Product Backlog","El Sprint Backlog","La historia de usuario"], ex:"Product Backlog → Product Goal, Sprint Backlog → Sprint Goal, Incremento → Definition of Done.", hint:"¿Qué se considera «terminado»?"},
+   {q:"En el curso, ¿quién es el Product Owner?", a:"La practitioner", w:["El profesor de la masterclass","El Scrum Master del sprint","Todo el equipo por turnos"], ex:"El profesor es el cliente (stakeholder externo); el Scrum Master rota cada sprint.", hint:"El PO está dentro del equipo y prioriza el backlog."},
+  ]},
+
+{ id:"m7", s:"Refinamiento", n:"07", name:"Refinamiento y estimación", week:"Semanas 3 y 4",
+  desc:"Example Mapping, Definition of Ready, historias bien detalladas y Planning Poker sin promedios.",
+  slides:[
+  {t:"Refinamiento y estimación", cover:true, h:`<p class="lead">Una historia está lista cuando cualquiera del equipo la puede programar sin preguntar nada. Recién ahí se estima, y se estima conversando.</p><div class="chips"><span class="chip">Example Mapping</span><span class="chip">DoR · DoD</span><span class="chip">mensajes exactos</span><span class="chip">Planning Poker</span><span class="chip">máx. 13</span></div>`},
+  {k:"Example Mapping", t:"Cuatro tarjetas para refinar", h:`
+   ${tbl(["Tarjeta","Qué va","Check-in"],[["<b>Historia</b>","Como… quiero… para…","Como cliente, quiero ocupar un espacio…"],["<b>Reglas</b>","Reglas de negocio y validaciones","Placa requerida, 3 letras + 3 números, sin duplicados"],["<b>Ejemplos</b>","Un caso concreto por regla","1234 → «Formato de placa inválido…»"],["<b>Preguntas</b>","Dudas para el Product Owner","¿Si no elige espacio, se asigna solo?"]])}
+   ${box("acc","Del mapa a la issue","<p>Reglas → <b>criterios de aceptación</b>. Ejemplos → <b>resultados esperados</b>. Criterios en lenguaje del cliente; tareas en lenguaje técnico.</p>")}`},
+  {k:"Listo y terminado", t:"Definition of Ready y Definition of Done", h:`
+   <div class="cols">${box("ok","DoR: lista para empezar","<p>Mínimo del curso: criterios de aceptación + puntos de esfuerzo + responsable.</p>")}
+   ${box("info","DoD: terminada","<p>Cuándo el trabajo está hecho. Está en la Guía de Scrum; la DoR es una práctica común, no está en la Guía.</p>")}</div>
+   ${box("bad","Lo que revisa la practitioner","<p>Que la historia <b>se refleje en el código</b>. Si la historia dice «Placa requerida» y la app muestra «Placa inválida», no cuadra. Escriban <b>el mensaje exacto</b> y acuerden un solo estilo de mensajes en el equipo.</p>")}`},
+  {k:"Puntos", t:"Qué vale cada punto", h:`
+   ${tbl(["Puntos","Tipo de trabajo","Ejemplo"],[["1","Cambio mínimo","Cambiar el texto de un mensaje"],["2","Una validación más","Que la placa no esté vacía"],["3","Leer y mostrar","Listar los espacios disponibles"],["5","Registrar: pedir, validar, guardar","Check-in"],["8","Registrar y algo más","Check-in con asignación automática"],["13","El máximo","Si pasa de 13, se divide"]])}
+   <p>Los puntos miden esfuerzo y complejidad, <b>no horas</b>. Escala Fibonacci: 0, 1, 2, 3, 5, 8, 13. Cartas ? (falta información) y ☕ (pausa).</p>`},
+  {k:"Planning Poker", t:"5, 8 y 13: ¿qué número va?", h:`
+   <div class="cols">${box("bad","No","<p>El del medio · el menor · el del más experto · el promedio.</p>")}
+   ${box("ok","Sí","<p>Quien votó más alto y quien votó más bajo <b>explican por qué</b> y se vuelve a votar hasta acordar. Todas las opiniones valen igual.</p>")}</div>
+   ${box("info","Por qué no el promedio","<p>La diferencia entre 5 y 13 muestra que alguien ve algo que otro no (por ejemplo, la asignación automática). Esa conversación es el objetivo.</p>")}
+   <p>El número va al campo <b>Weight</b> de la issue, con un screenshot de la votación.</p>`},
+  {k:"Tamaño", t:"Dividir o unir historias", h:`
+   <div class="cols">${box("acc","Dividir","<p>Cuando pasa de <b>13 puntos</b>: se parte en 2 o 3 historias.</p>")}
+   ${box("info","Unir","<p>Si «check-in» ya asigna el espacio, «asignar espacio automáticamente» está duplicada: se unen, o se saca esa parte y se relacionan con <b>Linked items</b>.</p>")}</div>`},
+
+  {k:"Ejemplo del curso", t:"La historia mejor redactada (Grupo 3)", h:`
+   ${box("ok","Registrar entrada","<ul><li>Placa obligatoria: <b>3 letras + 3 números</b> (<code>ABC123</code>), sin vacíos ni espacios extra.</li><li>Sin entrada activa duplicada; debe haber un espacio libre.</li><li>Guarda placa, espacio, fecha y hora; el espacio pasa a ocupado.</li><li>Un mensaje exacto para cada caso; <b>0</b> cancela y vuelve al menú.</li></ul>")}
+   ${tbl(["Caso","Mensaje"],[["Formato inválido","«Formato de placa inválido: usa 3 letras y 3 números. Ejemplo: ABC123»"],["Duplicado","«Ingreso rechazado: la placa ABC123 ya está en el espacio P01»"],["Lleno","«Ingreso rechazado: no hay espacios disponibles» (antes de pedir la placa)"]])}
+   ${box("acc","Respuestas del PO","<p>Placa duplicada → se cancela y vuelve al menú. Parqueadero lleno → avisar <b>antes</b> de pedir la placa. La guía de formato aparece desde el primer error.</p>")}`},
+  ],
+  traps:["Se refinan <b>solo</b> las historias del Sprint Backlog.", "Example Mapping: historia → reglas → ejemplos → preguntas al <b>PO</b>.", "Un criterio que dice «mostrar mensaje» está incompleto: escribe <b>el mensaje</b>.", "DoR mínima: criterios + puntos + responsable. <b>DoR ≠ DoD</b>.", "Planning Poker: <b>nunca</b> el promedio, el del medio ni el del más experto.", "Puntos = esfuerzo, <b>no horas</b>. Máximo <b>13</b>."],
+  self:[["4 tarjetas del Example Mapping", "Historia, reglas, ejemplos, preguntas."], ["Reglas y ejemplos en la issue", "Reglas → criterios · ejemplos → resultados esperados."], ["DoR del curso", "Criterios, puntos y responsable."], ["¿Cuánto vale listar? ¿Y registrar?", "Leer y mostrar ≈ 3 · registrar ≈ 5."], ["Votan 5, 8 y 13: ¿qué haces?", "Explican y vuelven a votar hasta acordar."], ["¿Dónde va la estimación en GitLab?", "En Weight, con screenshot de la votación."]],
+  quiz:[
+   {q:"En Example Mapping, ¿a quién van las preguntas?", a:"Al Product Owner", w:["Al Scrum Master","Al profesor de la masterclass","A los desarrolladores"], ex:"Son dudas sobre el negocio que el documento no resuelve.", hint:"¿Quién decide las reglas del negocio?"},
+   {q:"Tres compañeros votan 5, 8 y 13. ¿Qué número se pone?", a:"Ninguno aún: explican y vuelven a votar", w:["El 8, porque es el del medio","El 5, porque es el más seguro","El promedio que muestra la página"], ex:"Se debate hasta el consenso. Nunca se promedia ni se toma el del medio.", hint:"El número no es una votación, es una conversación."},
+   {q:"¿Qué debe tener una historia para cumplir la DoR del curso?", a:"Criterios, puntos y responsable", w:["Código, pruebas y documentación","Merge Request aprobado","Sprint Goal y épica asignada"], ex:"Eso la deja lista para empezar. Lo de código y pruebas es de la Definition of Done.", hint:"Es «lista para empezar», no «terminada»."},
+   {q:"Una historia sale en 21 puntos. ¿Qué haces?", a:"La divides: el máximo es 13", w:["La dejas para el último sprint","Le bajas los puntos a 13","La pasas a Could"], ex:"Una historia tan grande tiene demasiadas cosas o dependencias: se parte en 2 o 3.", hint:"¿Cabe en un sprint corto?"},
+   {q:"¿Dónde va la tarea técnica «crear la clase Espacio»?", a:"En Tareas, en lenguaje técnico", w:["En los criterios de aceptación","En el título de la historia","En los resultados esperados"], ex:"Los criterios y resultados son para el cliente; las tareas son para el equipo.", hint:"¿El cliente necesita saber de clases?"},
+  ]},
+
+{ id:"m8", s:"GitLab", n:"08", name:"Diseño y trabajo en GitLab", week:"Semanas 3 y 4",
+  desc:"Java LTS y Maven, MVC, el menú de consola, ramas de sprint, rebase, Merge Requests y las dailies en la Wiki.",
+  slides:[
+  {t:"Diseño y trabajo en GitLab", cover:true, h:`<p class="lead">Cómo pasa una historia de la tarjeta al código: con qué arquitectura, por qué rama, con qué revisión y cómo queda documentado.</p><div class="chips"><span class="chip">Java 17 · 21 · 25</span><span class="chip">MVC</span><span class="chip">sprint1</span><span class="chip">rebase</span><span class="chip">Merge Request</span><span class="chip">Wiki</span></div>`},
+  {k:"Decisiones", t:"Java, Maven y MVC", h:`
+   ${tbl(["Decisión","Regla del curso"],[["Versión de Java","Una LTS para todo el equipo: <b>17, 21 o 25</b>"],["Maven","Gestor de dependencias y de construcción (<code>pom.xml</code>)"],["Librerías de consola","Fuera de alcance; colores con códigos ANSI"],["Arquitectura","<b>MVC</b> en DS1; Clean Architecture en DS2"]])}
+   <div class="cols">${box("ok","Modelo","<p>Clases del dominio y reglas: Vehículo, Espacio, Movimiento.</p>")}${box("info","Vista","<p>El menú, lo que se pide y los mensajes.</p>")}${box("an","Controlador","<p>Las acciones: recibe, valida, usa el modelo y le dice a la vista qué mostrar.</p>")}</div>`},
+  {k:"Ramas", t:"La estrategia de ramas del curso", h:`${svgFlow}
+   ${tbl(["Rama","Para qué"],[["<code>main</code>","La más estable: recibe el sprint al cerrarlo (release)"],["<code>sprint1</code>","Integra las historias del sprint. Protegida"],["<code>feature/check-in</code>","Una por historia, sale de <code>sprint1</code>"]])}`},
+  {k:"Flujo", t:"El ciclo de cada historia", h:`${sh(`
+git switch sprint1 && git pull origin sprint1   # partir actualizado
+git switch -c feature/check-in   # tu rama
+git add . && git commit -m "feature: added parking space model"
+git switch sprint1 && git pull origin sprint1   # antes de subir
+git switch feature/check-in && git rebase sprint1
+git push origin feature/check-in`, "Terminal — git")}
+   ${box("info","Rebase","<p>Pone tus commits encima del último de <code>sprint1</code>: historial lineal y conflictos resueltos en tu PC. Si te enredas: <code>git rebase --abort</code>.</p>")}`},
+  {k:"Merge Request", t:"De tu rama a sprint1", h:`
+   ${tbl(["Campo","Qué poner"],[["Rama destino","<b>sprint1</b>, nunca main (GitLab propone main: cámbialo)"],["Descripción","Qué trae + link a la historia"],["Reviewers","Compañeros del equipo, mínimo 1 aprobación"],["Opciones","Squash commits + borrar la rama"]])}
+   <div class="cols">${box("ok","Code review","<p>Se lee el código sin ejecutarlo: sintaxis, convenciones, nombres claros, nada borrado por error. Se revisa el producto, no a la persona.</p>")}
+   ${box("bad","Regla de tiempo","<p>Un MR se revisa el mismo día o al siguiente. Nada de MR abiertos por días.</p>")}</div>`},
+  {k:"Ceremonias", t:"Dailies y planning en la Wiki", h:`
+   ${tbl(["Member Name","What did you do yesterday?","What will you do today?","Any blockers?"],[["Integrante","Hice el modelo del check-in","Las validaciones de la placa","Dependo de la historia del menú para probar"]])}
+   <ul><li>Una página por daily, con la <b>fecha como título</b>, de lunes a viernes.</li><li>Mar, mié y jue en clase; lun y vie, el equipo por su cuenta.</li><li>Un bloqueo es <b>técnico</b>: estar enfermo o sin tiempo no cuenta.</li><li>El Sprint Planning lleva el Sprint Goal, las historias con su responsable y evidencia.</li></ul>`},
+
+  {k:"Menú", t:"Diseñar el menú de consola", h:`
+   ${code("text","ParkFlow · consola",`===== PARKFLOW =====
+1. Registrar entrada
+2. Registrar salida
+3. Consultar parqueadero
+4. Historial de movimientos
+0. Salir
+Elige una opción: _`)}
+   <div class="cols">${box("info","Cancelar vs retroceder","<p><b>Cancelar:</b> no se guarda nada. <b>Retroceder:</b> quizá salió por error y la información puede seguir ahí. Las dos son historias.</p>")}
+   ${box("an","Piensa en el rol","<p>Un operario no se sabe las placas: le sirve liberar <b>por número de espacio</b>. Un cliente sí: <b>por placa</b>.</p>")}</div>`},
+  {k:"Repositorio", t:"Preparar el proyecto (una persona)", h:`${sh(`
+# IntelliJ: New Project → Maven, paquetes modelo / vista / controlador
+echo ".idea/" >> .gitignore            # la config de IntelliJ no se sube
+git init
+git add . && git commit -m "Initial commit"
+git remote add origin <URL>
+git push origin main
+# GitLab: Code → Branches → New branch "sprint1" desde main
+# Settings → Repository → Protected branches → sprint1
+git fetch && git switch sprint1        # cada integrante`, "Terminal — parkflow")}
+   ${box("info","Git no sube carpetas vacías","<p>Las carpetas de MVC aparecen en GitLab cuando tengan al menos un archivo.</p>")}`},
+  {k:"Conflictos", t:"Cuando el rebase choca", h:`${sh(`
+git rebase sprint1
+# CONFLICT (content): Merge conflict in src/.../Espacio.java
+git status                              # qué archivos chocan
+# corriges en IntelliJ y luego:
+git add src/.../Espacio.java
+git rebase --continue
+git rebase --abort                      # si te enredas, todo vuelve a como estaba
+git push --force-with-lease             # solo en TU rama feature`, "Terminal — feature/check-in")}
+   ${box("bad","Nunca","<p>Forzar el push en <code>sprint1</code> ni en <code>main</code>. Los primeros conflictos se resuelven entre todos, compartiendo pantalla.</p>")}`},
+  ],
+  traps:["Los MR de las historias van a <b>sprint1</b>, nunca a main.", "Squash de feature → sprint1; <b>sin squash</b> de sprint1 → main.", "Antes del push: <code>pull</code> de sprint1 y <code>rebase</code>.", "Code review = <b>estático</b>; la prueba manual ejecuta la app.", "MR revisado el <b>mismo día o al siguiente</b>.", "Daily de lunes a viernes; el bloqueo tiene que ser <b>técnico</b>.", "Java LTS: <b>17, 21, 25</b>. Sin espacios en los nombres de rama."],
+  self:[["¿Desde qué rama sale tu feature?", "Desde sprint1 actualizada."], ["¿A dónde apunta el MR?", "A sprint1."], ["¿Cuándo sprint1 pasa a main?", "Al cerrar el sprint (release)."], ["¿Qué hace git rebase sprint1?", "Pone tus commits sobre lo último de sprint1."], ["¿Qué hace Squash?", "Junta los commits de la rama en uno."], ["Un bloqueo válido y uno inválido", "Válido: dependo de otra historia · Inválido: no tuve tiempo."]],
+  quiz:[
+   {q:"¿A qué rama apunta el Merge Request de tu historia?", a:"A sprint1", w:["A main","A develop","A tu rama feature"], ex:"main solo recibe el sprint completo al cerrarlo. GitLab propone main por defecto: hay que cambiarlo.", hint:"main es la rama más protegida."},
+   {q:"¿Qué hace git rebase sprint1 desde tu rama?", a:"Pone tus commits sobre lo último de sprint1", w:["Une sprint1 dentro de main","Crea un commit con dos padres","Borra los commits de tu rama"], ex:"Te pone al día como si hubieras creado la rama hoy, con un historial lineal.", hint:"Piensa en pasarte al final de la fila actualizada."},
+   {q:"¿Cuál de estas versiones de Java es válida para el proyecto?", a:"Java 21", w:["Java 16","Java 20","Java 26"], ex:"Solo las LTS: 17, 21 y 25. Todo el equipo usa la misma.", hint:"Busca la de soporte largo."},
+   {q:"¿Cuál de estos es un bloqueo válido en la daily?", a:"Necesito la historia del menú para probar", w:["Estuve enfermo el fin de semana","No tuve tiempo por el trabajo","Tengo examen de Cálculo mañana"], ex:"Un bloqueo es técnico y el equipo puede ayudar a resolverlo.", hint:"¿El equipo puede hacer algo con eso?"},
+   {q:"¿En qué se diferencian el code review y la prueba manual?", a:"Uno lee el código; la otra lo ejecuta", w:["Son lo mismo con otro nombre","El review lo hace el cliente","La prueba manual va antes del commit"], ex:"El review es estático (sintaxis, nombres); la prueba manual corre la app y verifica cada criterio.", hint:"¿Hay que ejecutar la app para revisar nombres de variables?"},
+  ]},
+];
+
+const GLOS = [
+ ["Afinamiento","Corregir en la siguiente iteración lo que salió mal.","m2"],
+ ["Actor","Agente externo que interactúa con el sistema.","m1"],
+ ["Code review","Revisión del código sin ejecutarlo: sintaxis, convenciones, nombres.","m8"],
+ ["Commit","Una foto del proyecto con mensaje, autor, fecha y puntero a su padre.","m3"],
+ ["Criterios de aceptación","Condiciones que dicen cuándo una historia está terminada.","m5"],
+ ["Daily Scrum","Reunión de 10–15 minutos: qué hice, qué haré, qué me bloquea.","m6"],
+ ["Definition of Done","Cuándo un trabajo está terminado; compromiso del incremento.","m7"],
+ ["Definition of Ready","Cuándo una historia puede empezar: criterios, puntos y responsable.","m7"],
+ ["Deuda técnica","Costo acumulado de los atajos que no se corrigieron.","m1"],
+ ["Dominio","El área de negocio a la que pertenece el problema.","m1"],
+ ["Épica","Historia grande que agrupa varias historias y no cabe en un sprint.","m5"],
+ ["Example Mapping","Técnica de refinamiento con historia, reglas, ejemplos y preguntas.","m7"],
+ ["FURPS+","Funcionalidad, usabilidad, confiabilidad, rendimiento y soporte.","m4"],
+ ["Gherkin","Formato Dado / Cuando / Entonces para escribir escenarios.","m5"],
+ ["Hito","Objetivo que marca el fin de una fase.","m2"],
+ ["Incremento","Lo terminado y funcionando al cerrar un sprint.","m6"],
+ ["INVEST","Independiente, Negociable, Valiosa, Estimable, Small, Testeable.","m5"],
+ ["Iteración","Una vuelta del ciclo con duración fija.","m2"],
+ ["Ley de Conway","El sistema copia la estructura de comunicación de quien lo diseña.","m6"],
+ ["Merge Request","Solicitud para unir una rama a otra, con revisión.","m8"],
+ ["MoSCoW","Prioridades Must, Should, Could y Won't.","m5"],
+ ["MVC","Arquitectura Modelo, Vista y Controlador.","m8"],
+ ["MVP","Producto mínimo viable: la suma de los Must.","m5"],
+ ["Planning Poker","Estimación por votación secreta y consenso, nunca por promedio.","m7"],
+ ["Product Backlog","Todas las historias del producto, ordenadas por prioridad.","m6"],
+ ["Product Owner","Habla con el cliente y prioriza el backlog; está dentro del equipo.","m6"],
+ ["Rebase","Reubica tus commits encima de lo último de otra rama.","m8"],
+ ["Requisito no funcional","Restricción de cómo se cumple una función: rendimiento, usabilidad…","m4"],
+ ["Scrum Master","Cuida el proceso Scrum y dirige los eventos; también programa.","m6"],
+ ["SDLC","Ciclo de vida: requisitos, análisis, diseño, implementación, pruebas, despliegue, mantenimiento.","m2"],
+ ["Sprint Backlog","Las historias escogidas para el sprint actual.","m6"],
+ ["Sprint Goal","La historia que más valor da y que sí o sí debe quedar.","m6"],
+ ["Squash","Juntar todos los commits de una rama en uno al unirla.","m8"],
+ ["Staging","Zona donde eliges qué cambios entran en el próximo commit.","m3"],
+ ["Stakeholder","Cualquiera afectado por el sistema que influye en sus requisitos.","m4"],
+ ["Velocidad","Puntos que el equipo termina en un sprint.","m6"],
+];
+
+
+
+/* ===================== estado y render ===================== */
+const PASS = .8;
+const $ = id => document.getElementById(id);
+const quizState = id => store.get("quiz:"+id,null);
+function slidesOf(m){
+  const out = m.slides.map(s=>({t:s.t, html: s.cover
+    ? `<div class="cover"><span class="big" aria-hidden="true">${m.n}</span><div class="kick">Módulo ${m.n} <span>·</span> ${m.week}</div><h2>${s.t}</h2>${s.h}</div>`
+    : `<div class="kick">${s.k}</div><h2>${s.t}</h2>${s.h}`}));
+  if(m.traps) out.push({t:"Trampas para el examen", html:`<div class="kick">Antes del quiz</div><h2>Trampas para el examen</h2><p class="lead">Lo que más se confunde en este tema.</p><div class="traps">${m.traps.map(t=>'<div><span>'+t+'</span></div>').join("")}</div>`});
+  if(m.self) out.push({t:"Autoevaluación", html:`<div class="kick">Recuerdo activo</div><h2>Autoevaluación</h2><p class="lead">Responde en voz alta antes de voltear cada tarjeta.</p><div class="flips">${m.self.map((q,i)=>`<button class="flip" aria-pressed="false"><div class="in"><div class="fa"><small>PREGUNTA ${i+1}</small><span>${q[0]}</span><em>toca para ver la respuesta</em></div><div class="fb2"><small>RESPUESTA</small><div>${q[1]}</div></div></div></button>`).join("")}</div>`});
+  out.push({t:"Quiz", html:`<div class="kick">Quiz <span>·</span> módulo ${m.n}</div><h2>Comprueba lo que sabes</h2><p class="lead">Si fallas, recibes una pista y puedes volver a intentarlo. Solo cuenta el primer intento de cada pregunta. Se aprueba con 80 %.</p><div id="quiz"></div><div class="score" id="score" hidden></div>`});
+  return out;
+}
+function render_nav(active){
+  $("mnav").innerHTML = MODS.map(m=>`<a href="#${m.id}" class="${active===m.id?'on':''}">${m.n} ${m.s}</a>`).join("")+`<a href="#glosario" class="${active==='glosario'?'on':''}">Glosario</a>`;
+  const on=$("mnav").querySelector(".on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function typeTerm(lines){ $("hterm").innerHTML = lines.join("\n")+' <span class="cursor" aria-hidden="true"></span>'; }
+function render_home(){
+  let passed=0, slidesTotal=0, qTotal=0;
+  $("grid").innerHTML = MODS.map((m,i)=>{
+    const sl=slidesOf(m).length; slidesTotal+=sl; qTotal+=m.quiz.length;
+    const qs=quizState(m.id); const seen=store.get("seen:"+m.id,0);
+    let st='<span class="st-none">sin empezar</span>', pct=0;
+    if(qs){ const ok=qs.score/qs.total>=PASS; if(ok) passed++; pct=Math.round(qs.score/qs.total*100); st = ok?`<span class="st-ok">aprobado ${qs.score}/${qs.total}</span>`:`<span class="st-mid">${qs.score}/${qs.total} · repasar</span>`; }
+    else if(seen){ st='<span class="st-mid">en curso</span>'; pct=Math.min(95,Math.round(seen/sl*100)); }
+    return `<a class="tcard" href="#${m.id}" style="--i:${i}"><div class="th"><span>${COURSE.cardTag(m)}</span><span class="w">${m.week}</span></div><span class="num" aria-hidden="true">${m.n}</span>
+      <div class="tb"><h3>${m.name}</h3><p>${m.desc}</p><div class="mbar"><i style="width:${pct}%"></i></div>
+      <div class="rows"><div><span>diapositivas</span><span>${sl}</span></div><div><span>preguntas</span><span>${m.quiz.length}</span></div><div><span>estado</span>${st}</div></div></div></a>`;
+  }).join("") + `<a class="tcard" href="#glosario" style="--i:${MODS.length}"><div class="th"><span>${COURSE.glosTag}</span><span class="w">referencia</span></div><span class="num" aria-hidden="true">Aa</span><div class="tb"><h3>Glosario</h3><p>Todos los términos del curso con una línea de explicación y el módulo donde se ven. Con buscador.</p><div class="mbar"><i style="width:0"></i></div><div class="rows"><div><span>términos</span><span>${GLOS.length}</span></div><div><span>búsqueda</span><span>sí</span></div></div></div></a>`;
+  $("stats").innerHTML = [[MODS.length,"módulos"],[slidesTotal,"diapositivas"],[qTotal,"preguntas"],[passed+"/"+MODS.length,"aprobados"]].map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+  typeTerm(COURSE.term(passed, MODS.length));
+}
+
+let cur=null, idx=0, total=0, seenMax=0;
+function buildQuiz(m){
+  const host=$("quiz"); if(!host) return;
+  const order = shuffle(m.quiz.map((_,i)=>i));
+  const first = {}; let answered=0, right=0;
+  host.innerHTML = order.map((qi,n)=>{
+    const q=m.quiz[qi]; const opts=shuffle([q.a,...q.w]);
+    return `<div class="q" data-q="${qi}"><div class="qn">PREGUNTA ${n+1} DE ${m.quiz.length}</div><div class="qt">${q.q}</div>
+      <div class="opts">${opts.map((o,j)=>`<button class="opt" data-ok="${o===q.a?1:0}"><span class="L">${"ABCD"[j]}</span><span>${o}</span></button>`).join("")}</div><div class="fb" hidden></div></div>`;
+  }).join("") + `<button class="btn" id="retry" style="margin-top:6px">Barajar y repetir</button>`;
+  host.querySelectorAll(".q").forEach(qel=>{
+    const qi=+qel.dataset.q, q=m.quiz[qi], fb=qel.querySelector(".fb");
+    qel.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+      const ok=b.dataset.ok==="1";
+      if(!(qi in first)){ first[qi]=ok; answered++; if(ok) right++; }
+      fb.hidden=false;
+      if(ok){ b.classList.add("right"); qel.querySelectorAll(".opt").forEach(x=>x.disabled=true); fb.className="fb ok"; fb.innerHTML="<b>Correcto.</b> "+q.ex; }
+      else { b.classList.add("wrong"); b.disabled=true; fb.className="fb hint"; fb.innerHTML="<b>Pista:</b> "+q.hint; }
+      typeset(fb);
+      if(answered===m.quiz.length){
+        const sc=$("score"); sc.hidden=false; const ok2=right/m.quiz.length>=PASS;
+        const nextM = MODS[MODS.indexOf(m)+1];
+        sc.innerHTML=`<b>${right}/${m.quiz.length}</b><span>${ok2?"Aprobado.":"Repasa las diapositivas de lo que fallaste y vuelve a intentarlo."}</span>${ok2&&nextM?`<a class="btn primary" href="#${nextM.id}">Siguiente módulo ›</a>`:""}`;
+        store.set("quiz:"+m.id,{score:right,total:m.quiz.length});
+      }
+    }));
+  });
+  $("retry").addEventListener("click",()=>{ $("score").hidden=true; buildQuiz(m); typeset(host); });
+}
+function glosHtml(){
+  return `<div class="kick">Referencia</div><h2>Glosario</h2><label for="gq" class="mono" style="font-size:12px;color:var(--muted)">Buscar término</label>
+  <input id="gq" class="gsearch" type="search" placeholder="${COURSE.glosHint}" autocomplete="off"><div class="gl" id="gl"></div>`;
+}
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function renderGlos(f){
+  f=norm(f||"");
+  const items = GLOS.filter(g=>!f || norm(g[0]+" "+g[1]).includes(f));
+  $("gl").innerHTML = items.length ? items.map(g=>{const m=MODS.find(x=>x.id===g[2]);return `<div><b>${g[0]}</b><p>${g[1]}</p><small><a href="#${m.id}">módulo ${m.n} · ${m.s}</a></small></div>`}).join("") : `<div>No hay términos con «${esc(f)}». Prueba con otra palabra.</div>`;
+  typeset($("gl"));
+}
+function typeset(el){ if(COURSE.math && window.MathJax && MathJax.typesetPromise){ MathJax.typesetPromise([el]).catch(()=>{}); } }
+
+function openModule(id){
+  const isG = id==="glosario";
+  const m = isG ? null : MODS.find(x=>x.id===id);
+  if(!isG && !m){ showHome(); return; }
+  cur = isG ? {id:"glosario"} : m;
+  $("home").hidden=true; const mod=$("mod"); mod.hidden=false; mod.classList.remove("view"); void mod.offsetWidth; mod.classList.add("view");
+  render_nav(id);
+  const slides = isG ? [{t:"Glosario",html:glosHtml()}] : slidesOf(m);
+  total = slides.length;
+  $("mtitle").textContent = isG ? "Glosario" : `${m.n} · ${m.name}`;
+  $("deck").innerHTML = slides.map((s,i)=>`<section class="slide" aria-label="Diapositiva ${i+1} de ${total}"><div class="slide-in">${s.html}</div></section>`).join("");
+  $("tocpanel").innerHTML = `<h3>${isG?"Glosario":m.name}</h3>` + slides.map((s,i)=>`<button data-i="${i}"><span>${String(i+1).padStart(2,"0")}</span>${s.t}</button>`).join("") + `<button data-close style="margin-top:10px;color:var(--muted)"><span>✕</span>Cerrar índice</button>`;
+  $("dotsnav").innerHTML = slides.map((s,i)=>`<button data-i="${i}" aria-label="Ir a ${esc(s.t)}"></button>`).join("");
+  if(isG){ renderGlos(""); $("gq").addEventListener("input",e=>renderGlos(e.target.value)); }
+  else buildQuiz(m);
+  seenMax = isG?0:store.get("seen:"+m.id,0);
+  idx=0; $("deck").style.scrollBehavior="auto"; $("deck").scrollLeft=0; $("deck").style.scrollBehavior="";
+  update(true);
+  typeset($("deck"));
+  document.title = (isG?"Glosario":m.name)+" · "+COURSE.brandText;
+}
+function showHome(){
+  cur=null; $("mod").hidden=true; const h=$("home"); h.hidden=false; h.classList.remove("view"); void h.offsetWidth; h.classList.add("view");
+  render_nav(null); render_home(); document.title=COURSE.brandText; window.scrollTo(0,0);
+}
+function go(i){ i=Math.max(0,Math.min(total-1,i)); const s=$("deck").children[i]; if(s) s.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest",inline:"start"}); if(i!==idx){idx=i;update();} }
+function update(force){
+  $("mcount").textContent = String(idx+1).padStart(2,"0")+" / "+String(total).padStart(2,"0");
+  $("mprog").style.width = ((idx+1)/total*100)+"%";
+  $("prev").disabled = idx===0;
+  $("next").textContent = idx===total-1 ? "Volver al inicio" : "Siguiente ›";
+  $("tocpanel").querySelectorAll("button[data-i]").forEach(b=>b.classList.toggle("on",+b.dataset.i===idx));
+  if(cur && cur.id!=="glosario"){ seenMax=Math.max(seenMax,idx+1); store.set("seen:"+cur.id,seenMax); }
+  $("dotsnav").querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("on",i===idx); b.classList.toggle("seen",i<seenMax&&i!==idx);});
+  [...$("deck").children].forEach((s,i)=>{ if(i===idx){ if(!s.classList.contains("active")||force){ s.classList.remove("active"); void s.offsetWidth; s.classList.add("active"); s.scrollTop=0; } } else s.classList.remove("active"); });
+}
+let st;
+$("deck").addEventListener("scroll",()=>{ clearTimeout(st); st=setTimeout(()=>{ const d=$("deck"); const i=Math.round(d.scrollLeft/d.clientWidth); if(i!==idx){idx=i;update();} },60); },{passive:true});
+$("prev").addEventListener("click",()=>go(idx-1));
+$("next").addEventListener("click",()=>{ if(idx===total-1){ location.hash="inicio"; } else go(idx+1); });
+$("dotsnav").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) go(+b.dataset.i); });
+$("tocbtn").addEventListener("click",()=>{ $("toc").hidden=false; const b=$("tocpanel").querySelector("button.on")||$("tocpanel").querySelector("button"); b&&b.focus(); });
+$("toc").addEventListener("click",e=>{ const b=e.target.closest("button"); if(e.target.id==="toc"||(b&&b.hasAttribute("data-close"))){ $("toc").hidden=true; return;} if(b&&b.dataset.i){ $("toc").hidden=true; go(+b.dataset.i);} });
+document.addEventListener("click",e=>{
+  const f=e.target.closest(".flip"); if(f){ f.classList.toggle("on"); f.setAttribute("aria-pressed",f.classList.contains("on")); return; }
+  const c=e.target.closest(".copy"); if(c){ const t=$(c.dataset.copy).innerText;
+    const done=()=>{c.textContent="copiado";c.classList.add("done");setTimeout(()=>{c.textContent="copiar";c.classList.remove("done")},1500)};
+    try{ navigator.clipboard.writeText(t).then(done).catch(()=>{const r=document.createRange();r.selectNodeContents($(c.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);}); }catch(err){} }
+});
+document.addEventListener("keydown",e=>{
+  if(!cur) return;
+  if(e.key==="Escape" && !$("toc").hidden){ $("toc").hidden=true; return; }
+  if(e.target.closest("input,textarea")) return;
+  if(e.key==="ArrowRight"){ e.preventDefault(); go(idx+1); }
+  if(e.key==="ArrowLeft"){ e.preventDefault(); go(idx-1); }
+  if(e.key==="i"||e.key==="I"){ $("tocbtn").click(); }
+});
+window.addEventListener("resize",()=>{ if(cur){ const d=$("deck"); d.style.scrollBehavior="auto"; d.scrollLeft=idx*d.clientWidth; d.style.scrollBehavior=""; } });
+function route(){ const h=location.hash.replace("#",""); if(!h||h==="inicio") showHome(); else openModule(h); }
+/* arranque */
+$("brand").innerHTML = COURSE.glyph + `<span>${COURSE.brandA} <b>Mastery</b></span>`; $("brand").setAttribute("aria-label",COURSE.brandText+", inicio");
+$("eyebrow").textContent = COURSE.eyebrow; $("h1").innerHTML = COURSE.h1; $("lead").textContent = COURSE.lead; $("htitle").textContent = COURSE.termTitle;
+window.addEventListener("hashchange",route);
+route();
+</script>
+
+</html>

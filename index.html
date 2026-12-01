@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mastery · Juseval</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#000;--s:#121212;--line:#1F2937;--fg:#D1D5DB;--h:#fff;--mu:#9CA3AF;--g:#39FF14;--b:#2E90FF;--y:#FFD700;--p:#D05CFF;--mono:"JetBrains Mono",ui-monospace,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);min-height:100vh}
+.bg{position:fixed;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at 50% 0,#000 20%,transparent 70%);opacity:.5;z-index:-1}
+main{max-width:1080px;margin:0 auto;padding:72px 16px 56px}
+.eb{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--g)}
+h1{font-size:clamp(36px,7vw,68px);line-height:1.05;color:var(--h);margin:14px 0 16px;letter-spacing:-.02em}h1 span{color:var(--g);text-shadow:0 0 24px rgba(57,255,20,.45)}
+p.lead{color:var(--mu);font-size:18px;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:44px}
+a.c{--c:var(--g);display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;background:var(--s);border:1px solid var(--line);border-radius:18px;padding:24px;position:relative;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;animation:up .6s both;animation-delay:calc(var(--i)*.09s)}
+a.c:hover,a.c:focus-visible{transform:translateY(-4px);border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 12px 40px -12px var(--c);outline:none}
+a.c .n{position:absolute;right:16px;top:4px;font:900 88px/1 var(--sans);color:transparent;-webkit-text-stroke:1px var(--line)}
+a.c .t{font:600 12px var(--mono);color:var(--c)}a.c h2{margin:0;color:var(--h);font-size:24px}a.c p{margin:0;color:var(--mu);font-size:15px}
+a.c .go{margin-top:auto;padding-top:10px;font:700 13px var(--mono);color:var(--c)}
+footer{margin-top:56px;font:12px var(--mono);color:#8B93A1}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div class="bg" aria-hidden="true"></div>
+<main>
+<div class="eb">Jala University · Ingeniería de Software · módulo 1</div>
+<h1>Mis cursos <span>Mastery</span>.</h1>
+<p class="lead">Mis notas de clase convertidas en cursos interactivos: diapositivas, ejercicios resueltos paso a paso, trampas de examen, autoevaluación y quiz con pistas.</p>
+<div class="grid">
+<a class="c" href="calculo1/" style="--i:0;--c:var(--g)"><span class="n" aria-hidden="true">01</span><span class="t">ƒ(x) · 10 módulos</span><h2>Cálculo 1</h2><p>Ecuaciones, desigualdades, funciones, límites, continuidad y derivadas, con gráficas y fórmulas.</p><span class="go">Abrir curso →</span></a>
+<a class="c" href="bd1/" style="--i:1;--c:var(--b)"><span class="n" aria-hidden="true">02</span><span class="t">SQL · 7 módulos</span><h2>Base de Datos 1</h2><p>Modelo ER, modelo lógico, normalización y SQL, con consultas listas para copiar.</p><span class="go">Abrir curso →</span></a>
+<a class="c" href="ds1/" style="--i:2;--c:var(--p)"><span class="n" aria-hidden="true">03</span><span class="t">git · 8 módulos</span><h2>Desarrollo de Software 1</h2><p>Dominio, requisitos, historias de usuario, Scrum, estimación y Git Flow en GitLab.</p><span class="go">Abrir curso →</span></a>
+</div>
+<footer>El progreso de cada curso se guarda en este navegador.</footer>
+</main>
+</html>

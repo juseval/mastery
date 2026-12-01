@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cálculo 1 Mastery</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap">
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"},startup:{typeset:false,ready(){MathJax.startup.defaultReady();MathJax.startup.promise.then(()=>{const d=document.getElementById("deck");if(d)MathJax.typesetPromise([d]);})}}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<style>
+/* Layout: inicio = terminal + catálogo de módulos; módulo = mazo de diapositivas que se desliza en horizontal, con animación de entrada por diapositiva.
+   Estilo Dark Mode OLED: negro puro, texto gris claro, acentos neón con brillo solo en los acentos. Un solo tema oscuro, por diseño. */
+:root{
+  --bg:#000000; --surface:#121212; --surface-2:#0A0E27; --line:#1F2937; --line-hover:#374151;
+  --fg:#D1D5DB; --heading:#FFFFFF; --muted:#9CA3AF; --faint:#8B93A1;
+  --accent:#39FF14; --accent-ink:#000000; --accent-soft:rgba(57,255,20,.07);
+  --glow:0 0 30px rgba(57,255,20,.3); --glow-text:0 0 30px rgba(57,255,20,.5);
+  --ok:#39FF14; --ok-soft:rgba(57,255,20,.07);
+  --bad:#FF5C7A; --bad-soft:rgba(255,92,122,.09);
+  --info:#2E90FF; --info-line:#0080FF; --info-soft:rgba(0,128,255,.10);
+  --violet:#D05CFF; --violet-line:#BF00FF; --violet-soft:rgba(191,0,255,.10);
+  --gold:#FFD700; --gold-soft:rgba(255,215,0,.08);
+  --term:#0B0B0D; --term-bar:#16161A;
+  --kw:#39FF14; --str:#FFD700; --cm:#8B93A1; --num:#2E90FF; --fn:#D05CFF;
+  --font-display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:15.5px/1.65 var(--font-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--font-display);color:var(--heading);font-weight:700;text-wrap:balance;line-height:1.15;margin:0}
+:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:var(--font-mono)}
+
+/* ---------- barra superior ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--heading);font-weight:800;font-size:17px;white-space:nowrap;letter-spacing:-.01em}
+.brand svg{width:26px;height:26px;flex:0 0 26px;filter:drop-shadow(0 0 8px rgba(57,255,20,.45))}
+.brand b{color:var(--accent);text-shadow:var(--glow-text)}
+.mnav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+.mnav::-webkit-scrollbar{display:none}
+.mnav a{font:600 12px/1 var(--font-mono);color:var(--muted);text-decoration:none;padding:9px 10px;border-radius:7px;white-space:nowrap;transition:color .15s,background .15s}
+.mnav a:hover{color:var(--heading);background:var(--surface)}
+.mnav a.on{color:var(--accent-ink);background:var(--accent);box-shadow:var(--glow)}
+
+/* ---------- vistas ---------- */
+.view{animation:viewIn .45s var(--ease) both}
+@keyframes viewIn{from{opacity:.0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- inicio ---------- */
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));z-index:-1;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 80% at 30% 40%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 80% at 30% 40%,#000 20%,transparent 75%);opacity:.55;
+  animation:gridMove 30s linear infinite}
+.hero::after{content:"";position:absolute;width:420px;height:420px;left:-80px;top:-120px;z-index:-1;border-radius:50%;
+  background:radial-gradient(circle,rgba(57,255,20,.16),transparent 65%);filter:blur(10px);animation:pulse 7s ease-in-out infinite}
+@keyframes gridMove{to{background-position:44px 44px}}
+@keyframes pulse{50%{transform:translate(30px,20px) scale(1.12);opacity:.7}}
+.hero-in{padding-block:52px 34px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:600 11px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.35}}
+.hero h1{font-size:clamp(36px,6vw,66px);font-weight:800;letter-spacing:-.035em;margin-top:16px;line-height:1.03}
+.hero h1 span{color:var(--accent);text-shadow:var(--glow-text)}
+.hero p{color:var(--muted);max-width:58ch;margin:18px 0 0;font-size:16.5px}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:24px}
+.stat b{display:block;font:800 26px/1 var(--font-display);color:var(--heading)}
+.stat span{font:12px var(--font-mono);color:var(--muted)}
+.stat:nth-child(1) b{color:var(--accent);text-shadow:var(--glow-text)} .stat:nth-child(2) b{color:var(--info)} .stat:nth-child(3) b{color:var(--gold)} .stat:nth-child(4) b{color:var(--violet)}
+
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 0 16px}
+.sec-title h2{font-size:22px}
+.sec-title span{font:12px var(--font-mono);color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:16px;padding-bottom:30px}
+.tcard{--c:var(--accent);position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  transition:border-color .2s,transform .25s var(--ease),box-shadow .25s;animation:cardIn .5s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes cardIn{from{opacity:.0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tcard::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--c);opacity:.0;transition:opacity .25s;box-shadow:0 0 14px var(--c)}
+.tcard:hover{border-color:var(--line-hover);transform:translateY(-3px)}
+.tcard:hover::before{opacity:1}
+.tcard:nth-child(4n+2){--c:var(--info-line)} .tcard:nth-child(4n+3){--c:var(--gold)} .tcard:nth-child(4n+4){--c:var(--violet-line)}
+.tcard .th{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);font:600 12px var(--font-mono)}
+.tcard .th .pk{color:var(--c)}
+.tcard .th .w{color:var(--muted);font-weight:400}
+.tcard .tb{padding:16px 16px 6px;flex:1;display:flex;flex-direction:column}
+.tcard .num{font:800 40px/1 var(--font-display);color:transparent;-webkit-text-stroke:1px var(--line-hover);position:absolute;right:14px;top:46px;transition:-webkit-text-stroke-color .25s}
+.tcard:hover .num{-webkit-text-stroke-color:var(--c)}
+.tcard h3{font-size:18.5px;font-weight:700;padding-right:52px}
+.tcard p{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.tcard .rows{margin:14px 0 0;font:12px/2 var(--font-mono);border-top:1px solid var(--line);margin-top:auto;padding-top:4px}
+.tcard .rows div{display:flex;justify-content:space-between;gap:10px}
+.tcard .rows span:first-child{color:var(--faint)}
+.st-ok{color:var(--ok)} .st-mid{color:var(--gold)} .st-none{color:var(--faint)}
+.mbar{height:3px;border-radius:3px;background:var(--surface);margin:10px 0 12px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--c);box-shadow:0 0 10px var(--c)}
+
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;padding-bottom:56px}
+.howto div{border:1px solid var(--line);border-radius:12px;padding:16px;transition:border-color .2s}
+.howto div:hover{border-color:var(--line-hover)}
+.howto .k{font:700 11px var(--font-mono);letter-spacing:.12em;color:var(--accent)}
+.howto b{display:block;color:var(--heading);font-size:15px;margin:6px 0 4px}
+.howto span{color:var(--muted);font-size:13.5px}
+kbd{font:600 11px var(--font-mono);border:1px solid var(--line-hover);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--heading)}
+
+/* ---------- terminal (código) ---------- */
+.term{background:var(--term);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.6);min-width:0}
+.term-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--term-bar);border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:7px;flex:0 0 auto}
+.dots i{width:11px;height:11px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#FF5F57} .dots i:nth-child(2){background:#FEBC2E} .dots i:nth-child(3){background:#28C840}
+.term-title{font:600 12px var(--font-mono);color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px}
+.copy{font:600 11px var(--font-mono);color:var(--muted);background:transparent;border:1px solid var(--line-hover);border-radius:6px;padding:3px 9px;transition:color .15s,border-color .15s}
+.copy:hover{color:var(--heading);border-color:#6B7280}
+.copy.done{color:var(--accent);border-color:var(--accent)}
+.term pre code{all:unset}
+.term pre{margin:0;padding:16px 18px;font:13.5px/1.75 var(--font-mono);color:#E5E7EB;overflow-x:auto;tab-size:2}
+.term .k{color:var(--kw);font-weight:600} .term .s{color:var(--str)} .term .c{color:var(--cm);font-style:italic} .term .n{color:var(--num)} .term .f{color:var(--fn)} .term .p{color:var(--accent);font-weight:700}
+.term .ok{color:var(--accent)} .term .out{color:var(--muted)}
+.hero .term{margin:0}
+.hero .term pre{min-height:150px}
+.cursor{display:inline-block;width:8px;height:1.1em;vertical-align:-.15em;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:blink 1s steps(1) infinite}
+
+/* ---------- vista de módulo ---------- */
+.mod{display:flex;flex-direction:column;height:calc(100% - 57px)}
+.mod-head{border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mod-head-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;padding-block:10px}
+.mod-head h2{font-size:16px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.mod-head .count{font:600 12px var(--font-mono);color:var(--muted);white-space:nowrap}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 15px;border-radius:9px;border:1px solid var(--line-hover);background:transparent;color:#FFFFFF;font-size:13.5px;font-weight:600;white-space:nowrap;transition:border-color .15s,transform .15s,box-shadow .2s}
+.btn:hover{border-color:#6B7280}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:var(--glow)}
+.btn.primary:hover{box-shadow:0 0 40px rgba(57,255,20,.5)}
+.btn[disabled]{opacity:.3;cursor:default;box-shadow:none}
+.progress{height:3px;background:var(--surface)}
+.progress i{display:block;height:100%;background:var(--accent);box-shadow:var(--glow);width:0;transition:width .35s var(--ease)}
+.deck{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;overflow-y:auto;padding-block:30px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.slide-in{max-width:920px;margin:0 auto}
+.slide.active .slide-in > *{animation:rise .55s var(--ease) both}
+.slide.active .slide-in > *:nth-child(2){animation-delay:.05s} .slide.active .slide-in > *:nth-child(3){animation-delay:.1s}
+.slide.active .slide-in > *:nth-child(4){animation-delay:.15s} .slide.active .slide-in > *:nth-child(5){animation-delay:.2s}
+.slide.active .slide-in > *:nth-child(n+6){animation-delay:.25s}
+@keyframes rise{from{opacity:.0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kick{display:flex;align-items:center;gap:10px;font:600 11px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.kick span{color:var(--faint)}
+.slide h2{font-size:clamp(25px,3.6vw,38px);font-weight:800;letter-spacing:-.025em;margin:12px 0 16px}
+.slide h3{font-size:17px;font-weight:700;margin:24px 0 8px;display:flex;align-items:center;gap:8px}
+.slide h3::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.slide p{margin:10px 0;max-width:72ch}
+.slide ul,.slide ol{margin:10px 0;padding-left:22px}
+.slide li{margin:6px 0}
+.slide li::marker{color:var(--accent)}
+.slide b,.slide strong{color:var(--heading)}
+.lead{font-size:17.5px;color:var(--muted)}
+.cover{min-height:100%;display:flex;flex-direction:column;justify-content:center;position:relative}
+.cover .big{position:absolute;right:0;top:50%;transform:translateY(-50%);font:900 clamp(120px,22vw,260px)/1 var(--font-display);color:transparent;-webkit-text-stroke:1px var(--line);z-index:-1;pointer-events:none;user-select:none}
+.cover h2{font-size:clamp(34px,5.6vw,60px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{font:600 12px var(--font-mono);padding:7px 11px;border-radius:999px;border:1px solid var(--line-hover);color:var(--fg);transition:border-color .2s,color .2s}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:22px}
+.goals div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.goals div::before{content:"✓";color:var(--accent);font-weight:800}
+.mod-foot{border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
+.mod-foot-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.dotsnav{display:flex;gap:6px;justify-content:center;flex:1;min-width:0;overflow:hidden;flex-wrap:wrap;max-height:20px}
+.dotsnav button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:var(--line-hover);transition:background .2s,width .25s var(--ease),box-shadow .2s}
+.dotsnav button.on{width:22px;border-radius:4px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.dotsnav button.seen{background:#4B5563}
+
+/* bloques de contenido */
+.tw{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{background:var(--surface-2);text-align:left;font:600 11.5px var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+th,td{padding:10px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+tr:last-child td{border-bottom:0}
+.slide-in code,.flip code{font:.86em var(--font-mono);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--accent)}
+.box{position:relative;border:1px solid var(--line);border-left-width:3px;border-radius:12px;padding:13px 16px 13px 16px;margin:16px 0;background:var(--bg)}
+.box > b:first-child{display:flex;align-items:center;gap:8px;font:700 11px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}
+.box p{margin:5px 0}
+.box ul,.box ol{margin:6px 0}
+.box.ok{background:var(--ok-soft);border-color:rgba(57,255,20,.22);border-left-color:var(--accent)} .box.ok > b:first-child{color:var(--accent)}
+.box.bad{background:var(--bad-soft);border-color:rgba(255,92,122,.25);border-left-color:var(--bad)} .box.bad > b:first-child{color:var(--bad)}
+.box.info{background:var(--info-soft);border-color:rgba(0,128,255,.3);border-left-color:var(--info-line)} .box.info > b:first-child{color:var(--info)}
+.box.an{background:var(--violet-soft);border-color:rgba(191,0,255,.3);border-left-color:var(--violet-line)} .box.an > b:first-child{color:var(--violet)}
+.box.acc{background:var(--gold-soft);border-color:rgba(255,215,0,.25);border-left-color:var(--gold)} .box.acc > b:first-child{color:var(--gold)}
+.box > b:first-child::before{font-size:13px;letter-spacing:0}
+.box.ok > b:first-child::before{content:"✓"} .box.bad > b:first-child::before{content:"⚠"} .box.info > b:first-child::before{content:"ⓘ"} .box.an > b:first-child::before{content:"◈"} .box.acc > b:first-child::before{content:"★"}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:16px 0}
+.cols > *{min-width:0}
+.cols .box,.cols .tw,.cols .term{margin:0}
+.svgwrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.svgwrap svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.svgwrap text{font-family:var(--font-mono)}
+/* diagrama de pasos (se acomoda solo) */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:18px 0;counter-reset:fl}
+.flow .st{--c:var(--line-hover);flex:1 1 150px;min-width:0;border:1.5px solid var(--c);border-radius:12px;padding:12px 14px;background:var(--bg);position:relative;transition:transform .2s,box-shadow .2s}
+.flow .st:hover{transform:translateY(-2px);box-shadow:0 0 22px color-mix(in srgb,var(--c) 35%,transparent)}
+.flow .st b{display:block;color:var(--heading);font-size:15px}
+.flow .st span{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:3px}
+.flow .st small{display:block;font:600 10.5px var(--font-mono);color:var(--c);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.flow .ar{align-self:center;color:var(--faint);font-weight:700}
+@media (max-width:640px){.flow .ar{display:none}.flow .st{flex-basis:100%}}
+.layers{display:grid;gap:8px;margin:16px 0}
+.layers div{--c:var(--line-hover);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px}
+.layers b{color:var(--heading);font:700 13px var(--font-mono)}
+.layers span{color:var(--muted);font-size:14px}
+@media (max-width:540px){.layers div{grid-template-columns:1fr;gap:2px}}
+.math-block{overflow-x:auto;margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:center}
+mjx-container{color:var(--heading)}
+mjx-container[display="true"]{margin:.3em 0!important}
+.graph{margin:16px 0;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.graph svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.graph text{font-family:var(--font-mono)}
+.graph figcaption{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-top:10px;font:600 12px var(--font-mono);color:var(--muted)}
+.graph figcaption span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);box-shadow:0 0 6px var(--c);vertical-align:middle;margin-right:7px}
+.sg{font:700 15px var(--font-mono)}.sg.p{color:var(--accent)}.sg.m{color:var(--bad)}
+.ruffini{display:inline-grid;gap:4px;margin:12px 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:600 15px var(--font-mono)}
+.r-row{display:grid;grid-template-columns:repeat(5,44px);text-align:center}
+.r-row .r-k{color:var(--gold);border-right:2px solid var(--line-hover)}
+.r-row.mid{color:var(--info)}.r-row.res{border-top:2px solid var(--line-hover);padding-top:4px;color:var(--heading)}
+.r-row .z{color:var(--accent);text-shadow:0 0 8px rgba(57,255,20,.6)}
+.steps{counter-reset:sp;display:grid;gap:10px;margin:16px 0}
+.steps > div{counter-increment:sp;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.steps > div::before{content:counter(sp);width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:700 13px var(--font-mono);color:var(--accent-ink);background:var(--accent);box-shadow:0 0 12px rgba(57,255,20,.35)}
+.steps .why{display:table;font:600 11px var(--font-mono);color:var(--gold);border:1px solid rgba(255,215,0,.3);border-radius:999px;padding:1px 8px;margin-bottom:4px}
+.steps .mx{overflow-x:auto}
+
+/* trampas */
+.traps{display:grid;gap:10px;margin:16px 0}
+.traps div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;border:1px solid rgba(255,92,122,.22);background:var(--bad-soft);border-radius:10px;padding:11px 14px}
+.traps div::before{content:"!";width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:800 13px var(--font-mono);color:#000;background:var(--bad)}
+
+/* autoevaluación: tarjetas que se voltean */
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:16px 0}
+.flip{perspective:900px;min-height:150px;border:0;padding:0;background:none;text-align:left}
+.flip .in{position:relative;width:100%;height:100%;min-height:150px;transition:transform .6s var(--ease);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .fa,.flip .fb2{position:absolute;inset:0;border-radius:12px;padding:14px 16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.flip .fa{border:1px solid var(--line-hover);background:var(--surface)}
+.flip .fa small{font:700 10.5px var(--font-mono);color:var(--info);letter-spacing:.1em}
+.flip .fa span{color:var(--heading);font-weight:600;font-size:14.5px}
+.flip .fa em{margin-top:auto;font:600 11px var(--font-mono);color:var(--faint);font-style:normal}
+.flip .fb2{border:1px solid rgba(57,255,20,.35);background:#06120A;transform:rotateY(180deg);font-size:14px;color:var(--fg)}
+.flip .fb2 small{font:700 10.5px var(--font-mono);color:var(--accent);letter-spacing:.1em}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}}
+
+/* quiz */
+.q{border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;background:var(--bg)}
+.q .qn{font:600 11px var(--font-mono);color:var(--muted);letter-spacing:.1em}
+.q .qt{font-weight:700;color:var(--heading);margin:6px 0 12px;font-size:16px}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:11px;align-items:flex-start;text-align:left;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-size:14.5px;line-height:1.45;transition:border-color .15s,transform .15s}
+.opt .L{font:700 12px/22px var(--font-mono);width:24px;height:24px;flex:0 0 24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:#000}
+.opt:nth-child(1) .L{background:#39FF14} .opt:nth-child(2) .L{background:#0080FF;color:#FFF} .opt:nth-child(3) .L{background:#FFD700} .opt:nth-child(4) .L{background:#BF00FF;color:#FFF}
+.opt:hover:not([disabled]){border-color:var(--line-hover);transform:translateX(3px)}
+.opt.right{border-color:var(--accent);background:var(--ok-soft);box-shadow:0 0 18px rgba(57,255,20,.2);animation:pop .35s var(--ease)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft);animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.015)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.opt[disabled]{cursor:default}
+.fb{margin-top:11px;font-size:14.5px;border-radius:9px;padding:11px 13px;animation:rise .35s var(--ease)}
+.fb.ok{background:var(--ok-soft);border:1px solid rgba(57,255,20,.25)} .fb.ok b{color:var(--accent)}
+.fb.hint{background:var(--gold-soft);border:1px solid rgba(255,215,0,.25)} .fb.hint b{color:var(--gold)}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:18px 0;padding:16px 18px;border-radius:14px;background:var(--accent-soft);border:1px solid rgba(57,255,20,.3);animation:rise .4s var(--ease)}
+.score b{font:800 26px var(--font-display);color:var(--accent);text-shadow:var(--glow-text)}
+
+/* índice del módulo */
+.toc{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:flex;justify-content:flex-end;animation:fade .2s}
+@keyframes fade{from{opacity:.0}}
+.toc-panel{width:min(390px,100%);height:100%;background:var(--bg);border-left:1px solid var(--line);overflow-y:auto;animation:slideIn .3s var(--ease);
+  padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) 18px}
+@keyframes slideIn{from{transform:translateX(30px);opacity:.0}}
+.toc-panel h3{font-size:16px;margin-bottom:12px}
+.toc-panel button{display:flex;gap:10px;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:8px;background:none;font-size:14px;color:var(--fg);transition:background .15s}
+.toc-panel button span{font:600 12px var(--font-mono);color:var(--faint);min-width:22px}
+.toc-panel button:hover,.toc-panel button.on{background:var(--surface)}
+.toc-panel button.on span{color:var(--accent)}
+
+/* glosario */
+.gsearch{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line-hover);background:var(--surface);color:var(--heading);font:15px var(--font-body);margin:12px 0 6px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:12px 0}
+.gl div{border:1px solid var(--line);border-radius:10px;padding:11px 13px;transition:border-color .2s}
+.gl div:hover{border-color:var(--line-hover)}
+.gl b{display:block;font:700 13.5px var(--font-mono);color:var(--accent)}
+.gl p{margin:4px 0 0;font-size:14px}
+.gl small{color:var(--muted)}
+
+@media (max-width:820px){
+  .hero-in{grid-template-columns:1fr;padding-block:34px 22px;gap:26px}
+  .dotsnav{display:none}
+  .slide{padding-block:22px 36px}
+  .cover .big{opacity:.6}
+}
+@media (max-width:480px){
+  .mod-head h2{font-size:14px}
+  .btn{padding:0 11px}
+  .term pre{font-size:12.5px;padding:13px 14px}
+  table{font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#inicio" id="brand"></a>
+    <nav class="mnav" id="mnav" aria-label="Módulos"></nav>
+  </div>
+</header>
+
+<main id="home" class="wrap view">
+  <section class="hero"><div class="hero-in">
+    <div>
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="h1"></h1>
+      <p id="lead"></p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="term" aria-label="Tu avance">
+      <div class="term-bar"><div class="dots"><i></i><i></i><i></i></div><div class="term-title" id="htitle"></div></div>
+      <pre id="hterm"></pre>
+    </div>
+  </div></section>
+
+  <div class="sec-title"><h2>Módulos</h2><span>en el orden del curso</span></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="sec-title"><h2>Cómo estudiar con esto</h2></div>
+  <div class="howto">
+    <div><span class="k">01 · PRIMING</span><b>Primero el mapa</b><span>Antes de la clase o del tema, pasa rápido por las diapositivas para ver de qué se trata.</span></div>
+    <div><span class="k">02 · EXPLICA</span><b>En voz alta</b><span>Después de cada diapositiva, tapa la pantalla y dilo con tus palabras. Si no puedes, vuelve.</span></div>
+    <div><span class="k">03 · RECUERDA</span><b>Trampas y tarjetas</b><span>Antes del quiz, lee las trampas y voltea las tarjetas de autoevaluación sin mirar la respuesta.</span></div>
+    <div><span class="k">04 · NAVEGA</span><b>Atajos</b><span><kbd>←</kbd> <kbd>→</kbd> para moverte, <kbd>I</kbd> para el índice, deslizar en el celular.</span></div>
+  </div>
+</main>
+
+<section id="mod" class="mod" hidden>
+  <div class="mod-head"><div class="mod-head-in">
+    <a class="btn" href="#inicio" aria-label="Volver al inicio">← Inicio</a>
+    <h2 id="mtitle"></h2>
+    <span class="count" id="mcount"></span>
+    <button class="btn" id="tocbtn" aria-haspopup="dialog">Índice</button>
+  </div></div>
+  <div class="progress"><i id="mprog"></i></div>
+  <div class="deck" id="deck" tabindex="0" aria-roledescription="presentación"></div>
+  <div class="mod-foot"><div class="mod-foot-in">
+    <button class="btn" id="prev">‹ Anterior</button>
+    <div class="dotsnav" id="dotsnav" aria-label="Diapositivas"></div>
+    <button class="btn primary" id="next">Siguiente ›</button>
+  </div></div>
+</section>
+
+<div class="toc" id="toc" hidden role="dialog" aria-label="Índice del módulo">
+  <div class="toc-panel" id="tocpanel"></div>
+</div>
+
+<script>
+/* ===================== utilidades ===================== */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const SQLKW = "SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|BETWEEN|LIKE|ORDER|BY|GROUP|HAVING|LIMIT|ASC|DESC|AS|JOIN|ON|INNER|LEFT|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DATABASE|ALTER|ADD|COLUMN|DROP|RENAME|TO|TRUNCATE|PRIMARY|KEY|FOREIGN|REFERENCES|CONSTRAINT|UNIQUE|DEFAULT|CHECK|AUTO_INCREMENT|SERIAL|INT|VARCHAR|DECIMAL|NUMERIC|DATE|DATETIME|TIMESTAMP|BOOLEAN|TEXT|USE|BEGIN|COMMIT|ROLLBACK|SAVEPOINT|CASE|WHEN|THEN|ELSE|END|DISTINCT|MODIFY|TYPE|TRUE|FALSE|IF|EXISTS|CASCADE|VIEW|GRANT|REVOKE|START|TRANSACTION";
+const sqlRe = new RegExp("\\b(" + SQLKW + ")\\b","g");
+const fnRe = /\b(COUNT|SUM|AVG|MIN|MAX|ROUND|NOW|CURRENT_DATE)\b/g;
+function hlLine(line, lang){
+  let code=line, com="";
+  const cmk = (lang==="sql") ? "--" : (lang==="java"||lang==="js") ? "//" : (lang==="gherkin"||lang==="text"||lang==="html") ? null : "#";
+  if(cmk){ const i=line.indexOf(cmk); if(i>=0 && !(lang==="sh" && i>0 && line[i-1]!==" ")){code=line.slice(0,i);com=line.slice(i);} }
+  const parts = code.split(/('[^']*'|"[^"]*")/);
+  code = parts.map(p=>{
+    if(/^('[^']*'|"[^"]*")$/.test(p)) return '<span class="s">'+p+'</span>';
+    if(lang==="sql") return p.replace(fnRe,'<span class="f">$1</span>').replace(sqlRe,'<span class="k">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="n">$1</span>');
+    if(lang==="sh") return p.replace(/^(\s*)(\$ )?([\w.\-]+)/,(m,a,b,c)=>a+(b?'<span class="p">$ </span>':'')+'<span class="k">'+c+'</span>')
+                          .replace(/(\s)(--?[\w\-]+)/g,'$1<span class="n">$2</span>').replace(/(&amp;&amp;|\|)/g,'<span class="p">$1</span>');
+    if(lang==="gherkin") return p.replace(/^(\s*)(Escenario|Característica|Dado|Cuando|Entonces|Y|Pero)\b/,'$1<span class="k">$2</span>');
+    if(lang==="java") return p.replace(/\b(public|private|protected|class|static|void|int|double|boolean|String|new|return|if|else|while|for|import|package)\b/g,'<span class="k">$1</span>').replace(/\b(\d+)\b/g,'<span class="n">$1</span>');
+    if(lang==="html") return p.replace(/(&lt;\/?)([\w]+)/g,'$1<span class="k">$2</span>');
+    return p;
+  }).join("");
+  return code + (com ? '<span class="c">'+com+'</span>' : "");
+}
+let termId=0;
+function code(lang,title,src){
+  const raw = src.replace(/^\n/,"").replace(/\n\s*$/,"");
+  const id="t"+(++termId);
+  const html = esc(raw).split("\n").map(l=>hlLine(l,lang)).join("\n");
+  return `<div class="term"><div class="term-bar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="term-title">${esc(title)}</div><button class="copy" data-copy="${id}" aria-label="Copiar código">copiar</button></div><pre id="${id}" tabindex="0">${html}</pre></div>`;
+}
+const sql = (src,title) => code("sql", title||"PostgreSQL · consulta.sql", src);
+const sh  = (src,title) => code("sh", title||"Terminal — bash", src);
+const gk  = (src,title) => code("gherkin", title||"historia.feature", src);
+const java= (src,title) => code("java", title||"Main.java", src);
+const html= (src,title) => code("html", title||"wiki.html", src);
+const tbl = (head, rows) => '<div class="tw"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+const box = (kind,label,h) => '<div class="box '+kind+'"><b>'+label+'</b>'+h+'</div>';
+const COLORS = {g:"var(--accent)",b:"var(--info-line)",y:"var(--gold)",p:"var(--violet-line)",r:"var(--bad)",n:"var(--line-hover)"};
+const flow = steps => '<div class="flow">'+steps.map((s,i)=>(i?'<span class="ar" aria-hidden="true">→</span>':'')+`<div class="st" style="--c:${COLORS[s[3]||"n"]}">${s[2]?'<small>'+s[2]+'</small>':''}<b>${s[0]}</b><span>${s[1]}</span></div>`).join("")+'</div>';
+const layers = rows => '<div class="layers">'+rows.map(r=>`<div style="--c:${COLORS[r[2]||"n"]}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join("")+'</div>';
+const M = tex => '<div class="math-block">\\['+tex+'\\]</div>';
+const steps = arr => '<div class="steps">'+arr.map(s=>`<div><div class="mx">${s[0]?'<span class="why">'+s[0]+'</span>':''}${s[1]}</div></div>`).join("")+'</div>';
+const store = {
+  get(k,d){try{const v=localStorage.getItem(COURSE.key+":"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(COURSE.key+":"+k,JSON.stringify(v))}catch(e){}}
+};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+
+const COURSE = {
+  key:"calcm", brandA:"C1", brandText:"Cálculo 1 Mastery", math:true,
+  glyph:'<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 22h20M4 23V3" stroke="#39FF14" stroke-width="2" fill="none"/><path d="M5 19c4 0 5-12 9-12s4 7 9 6" stroke="#39FF14" stroke-width="2" fill="none"/><circle cx="14" cy="7" r="2" fill="#FFD700"/></svg>',
+  eyebrow:"Jala University · Cálculo 1 · semanas 1–4",
+  h1:"Del álgebra a la <span>derivada</span>.",
+  lead:"Cálculo 1 en diez módulos: ecuaciones, desigualdades, funciones, límites, continuidad y derivadas. Cada ejercicio está resuelto paso a paso y cada paso dice qué propiedad se usó, con las mismas etiquetas de tus notas (L2, D6, V1…). Trae gráficas, trampas de examen, tarjetas de autoevaluación y quiz con pistas.",
+  termTitle:"python3 — calculo1",
+  term:(p,n)=>['<span class="p">&gt;&gt;&gt;</span> <span class="k">from</span> sympy <span class="k">import</span> limit, diff, symbols',
+               '<span class="p">&gt;&gt;&gt;</span> diff(<span class="s">"(12x+6)**24"</span>)',
+               '<span class="out">288*(12*x + 6)**23</span>',
+               '<span class="p">&gt;&gt;&gt;</span> progreso.<span class="k">aprobados</span>()',
+               `<span class="ok">${p}/${n} módulos · faltan ${n-p}</span>`],
+  cardTag:m=>`<span class="pk">ƒ(x)</span> módulo-${m.n}`, glosTag:'<span class="pk">∑</span> glosario', glosHint:"Ej.: discriminante, cadena, asíntota"
+};
+
+/* ===================== gráficas ===================== */
+function graph(o){
+  const W=520,H=o.h||300,x0=o.x[0],x1=o.x[1],y0=o.y[0],y1=o.y[1];
+  const X=x=>+((x-x0)/(x1-x0)*W).toFixed(1), Y=y=>+(H-(y-y0)/(y1-y0)*H).toFixed(1);
+  const C={g:"#39FF14",b:"#2E90FF",y:"#FFD700",p:"#D05CFF",r:"#FF5C7A",w:"#D1D5DB"};
+  let s="";
+  const sx=o.sx||1, sy=o.sy||1;
+  for(let i=Math.ceil(x0/sx)*sx;i<=x1;i+=sx) if(Math.abs(i)>1e-9) s+=`<line x1="${X(i)}" y1="0" x2="${X(i)}" y2="${H}" stroke="#1F2937"/><text x="${X(i)}" y="${Math.min(H-4,Math.max(12,Y(0)+14))}" text-anchor="middle" font-size="10" fill="#8B93A1">${o.xl&&o.xl[+i.toFixed(4)]!==undefined?o.xl[+i.toFixed(4)]:+i.toFixed(2)}</text>`;
+  for(let j=Math.ceil(y0/sy)*sy;j<=y1;j+=sy) if(Math.abs(j)>1e-9) s+=`<line x1="0" y1="${Y(j)}" x2="${W}" y2="${Y(j)}" stroke="#1F2937"/><text x="${Math.min(W-14,Math.max(4,X(0)+5))}" y="${Y(j)-3}" font-size="10" fill="#8B93A1">${+j.toFixed(2)}</text>`;
+  if(y0<=0&&y1>=0) s+=`<line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#6B7280" stroke-width="1.5"/>`;
+  if(x0<=0&&x1>=0) s+=`<line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}" stroke="#6B7280" stroke-width="1.5"/>`;
+  (o.vl||[]).forEach(v=>s+=`<line x1="${X(v)}" y1="0" x2="${X(v)}" y2="${H}" stroke="#FFD700" stroke-dasharray="5 5" stroke-width="1.5"/>`);
+  (o.hl||[]).forEach(v=>s+=`<line x1="0" y1="${Y(v)}" x2="${W}" y2="${Y(v)}" stroke="#FFD700" stroke-dasharray="5 5" stroke-width="1.5"/>`);
+  (o.band||[]).forEach(b=>s+=`<rect x="${X(b[0])}" y="0" width="${X(b[1])-X(b[0])}" height="${H}" fill="${C[b[2]||"g"]}" opacity=".08"/>`);
+  (o.fns||[]).forEach(fn=>{
+    const a=fn.d?fn.d[0]:x0, b=fn.d?fn.d[1]:x1, N=600; let path="", pen=false, prev=null;
+    for(let i=0;i<=N;i++){
+      const x=a+(b-a)*i/N, y=fn.f(x);
+      if(!isFinite(y)||y<y0-(y1-y0)||y>y1+(y1-y0)||(prev!==null&&Math.abs(y-prev)>(y1-y0)*.8)){pen=false;prev=isFinite(y)?y:null;continue;}
+      path+=(pen?"L":"M")+X(x)+" "+Y(y); pen=true; prev=y;
+    }
+    s+=`<path d="${path}" fill="none" stroke="${C[fn.c||"g"]}" stroke-width="2.6" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px ${C[fn.c||"g"]}66)"/>`;
+  });
+  (o.pts||[]).forEach(p=>{
+    const c=C[p[4]||"y"];
+    s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="${p[2]?"#000":c}" stroke="${c}" stroke-width="2"/>`;
+    if(p[3]) s+=`<text x="${X(p[0])+(p[5]==="l"?-9:9)}" y="${Y(p[1])-9}" text-anchor="${p[5]==="l"?"end":"start"}" font-size="12" font-weight="700" fill="${c}">${p[3]}</text>`;
+  });
+  const leg=(o.fns||[]).filter(f=>f.l).map(f=>`<span style="--c:${C[f.c||"g"]}">${f.l}</span>`).join("");
+  return `<figure class="graph"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.alt||"gráfica"}">${s}</svg>${leg?`<figcaption>${leg}</figcaption>`:""}</figure>`;
+}
+const sgn = (head, rows) => tbl(head, rows.map(r=>r.map(c=>c==="+"?'<span class="sg p">+</span>':c==="−"?'<span class="sg m">−</span>':c)));
+
+const MODS = [
+{ id:"m1", s:"Ecuaciones", n:"01", name:"Ecuaciones y problemas de planteo", week:"Semana 1",
+  desc:"Grado y raíces, producto igual a cero, radicales, fórmula general, fracciones y problemas de planteo con el vértice de la parábola.",
+  slides:[
+  {t:"Ecuaciones y problemas de planteo", cover:true, h:`<p class="lead">Una ecuación es una igualdad que solo se cumple para ciertos valores. Resolverla es encontrar esos valores: las <b>raíces</b>. Antes de calcular, el profe insiste en <b>observar</b>: ¿está factorizada? ¿hay raíz, fracción o valor absoluto?</p><div class="chips"><span class="chip">grado</span><span class="chip">a·b = 0</span><span class="chip">fórmula general</span><span class="chip">verificar</span><span class="chip">vértice</span><span class="chip">Larson · Apéndice C.1</span></div>`},
+  {k:"Conceptos", t:"Grado, raíces y discriminante", h:`
+   ${tbl(["Concepto","Qué es","Ejemplo"],[["<b>Grado</b>","El mayor exponente de la variable","\\(3x^4-5x^3+x^2-9x-3=0\\) → grado 4"],["<b>N.º de soluciones</b>","Grado n → <b>como máximo</b> n raíces","Grado 2 → máximo 2"],["<b>Raíz o cero</b>","Valor que cumple la igualdad","\\(x^3-x^2+x-1=0\\): \\(x=1\\) sí, \\(x=2\\) no (da 5)"],["<b>Producto cero</b>","\\(a\\cdot b=0 \\Rightarrow a=0\\) o \\(b=0\\)","\\((x+2)(2x-1)=0\\)"]])}
+   ${M("x=\\dfrac{-b\\pm\\sqrt{b^2-4ac}}{2a}\\qquad \\Delta=b^2-4ac")}
+   ${tbl(["Si Δ es…","Raíces reales","La parábola…"],[["positivo","dos","corta el eje x dos veces"],["cero","una","toca el eje x"],["negativo","ninguna","no corta el eje x"]])}`},
+  {k:"Resuelto", t:"Factorizada y con radical", h:`
+   <h3>a) \\((x+2)(2x-1)=0\\)</h3>
+   ${steps([["Producto igual a cero","\\(x+2=0\\) o \\(2x-1=0\\)"],["Despejar cada factor","\\(x=-2\\) · \\(x=\\tfrac12\\)"]])}
+   <h3>b) \\(\\sqrt{2x+9}-5=0\\)</h3>
+   ${steps([["Aislar la raíz","\\(\\sqrt{2x+9}=5\\)"],["Elevar al cuadrado","\\(2x+9=25 \\Rightarrow x=8\\)"],["Verificar (obligatorio)","\\(\\sqrt{16}-5=0\\) ✓"]])}
+   ${box("bad","Solución falsa","<p>Si en el tablero haces \\(2x+9=\\pm25\\) aparece también \\(x=-17\\), pero \\(2(-17)+9=-25\\): raíz de un negativo. Con radicales <b>siempre se sustituye al final</b>.</p>")}
+   ${box("info","\\(\\sqrt{x^2}=|x|\\)","<p>«El cuadrado <b>no</b> mata la raíz»: deja un valor absoluto. \\(\\sqrt{(-3)^2}=3\\).</p>")}`},
+  {k:"Resuelto", t:"Cuadrática con fórmula general", h:`
+   <p>\\(x^2-4x+2=0\\): no hay dos números que sumen −4 y multipliquen 2 → fórmula general con \\(a=1,\\ b=-4,\\ c=2\\).</p>
+   ${steps([["Fórmula general","\\(x=\\dfrac{-(-4)\\pm\\sqrt{(-4)^2-4(1)(2)}}{2(1)}\\)"],["Operar el discriminante","\\(=\\dfrac{4\\pm\\sqrt{16-8}}{2}=\\dfrac{4\\pm\\sqrt8}{2}\\)"],["\\(\\sqrt{ab}=\\sqrt a\\sqrt b\\)","\\(\\sqrt8=\\sqrt{2^2\\cdot2}=2\\sqrt2\\)"],["Simplificar","\\(x=\\dfrac{4\\pm2\\sqrt2}{2}=2\\pm\\sqrt2\\)"]])}
+   ${box("ok","Raíces","<p>\\(2+\\sqrt2\\approx3{,}41\\) y \\(2-\\sqrt2\\approx0{,}59\\)</p>")}
+   ${box("bad","Separar raíces","<p>La raíz se separa en <b>productos</b>, nunca en sumas: \\(\\sqrt{a+b}\\ne\\sqrt a+\\sqrt b\\).</p>")}`},
+  {k:"Resuelto", t:"Con fracciones: la que no tiene solución", h:`
+   <p>\\(\\dfrac{2x}{x-3}+3=\\dfrac{6}{x-3}\\)</p>
+   ${steps([["Agrupar fracciones","\\(\\dfrac{2x}{x-3}-\\dfrac{6}{x-3}=-3 \\Rightarrow \\dfrac{2x-6}{x-3}=-3\\)"],["Pasar a multiplicar","\\(2x-6=-3(x-3)=-3x+9\\)"],["Despejar","\\(5x=15 \\Rightarrow x=3\\)"],["Verificar el denominador","\\(x=3\\) hace \\(x-3=0\\): <b>no es válida</b>"]])}
+   ${box("ok","Respuesta","<p>La ecuación <b>no tiene solución</b>. De hecho \\(\\dfrac{2x-6}{x-3}=2\\) para todo \\(x\\ne3\\): nunca vale −3.</p>")}
+   ${box("bad","Error del tablero","<p>Quedó \\(x=3\\) como respuesta. Revisa siempre que la respuesta no anule un denominador.</p>")}`},
+  {k:"Planteo", t:"Leer, nombrar, dibujar, plantear", h:`
+   ${box("acc","Lo que más repitió el profe","<p>«Lo más importante es la <b>lectura</b>». Lee completo, nombra las variables y haz un dibujo: «aquí no evaluamos el dibujo, evaluamos sus ideas».</p>")}
+   <h3>Siete hermanos</h3>
+   <p>Menor \\(x\\) · mayor \\(x+14\\) · cuarto \\(\\frac{x+14}{3}+7\\) · la suma es 42.</p>
+   ${steps([["Plantear la suma","\\(x+(x+14)+\\left(\\dfrac{x+14}{3}+7\\right)=42\\)"],["Común denominador 3","\\(\\dfrac{3x+3x+42+x+14+21}{3}=42\\)"],["Pasar el 3 a multiplicar","\\(7x+77=126\\)"],["Despejar","\\(x=7\\) → mayor 21 · cuarto 14 (7 + 21 + 14 = 42 ✓)"]])}
+   <h3>Área verde: 1350 m², largo = \\(\\tfrac32\\) del ancho</h3>
+   ${steps([["Área = ancho × largo","\\(x\\cdot\\tfrac32x=1350\\)"],["Despejar (el 2 multiplica, el 3 divide)","\\(x^2=\\dfrac{2\\cdot1350}{3}=900\\)"],["\\(\\sqrt{ab}=\\sqrt a\\sqrt b\\)","\\(x=\\sqrt9\\cdot\\sqrt{100}=30\\) (se descarta −30: es una medida)"],["Largo","\\(\\tfrac32\\cdot30=45\\) → <b>30 m × 45 m</b>"]])}`},
+  {k:"Planteo", t:"Altura máxima de un proyectil", h:`
+   <p>\\(h(t)=-5t^2+20t+10\\). ¿Cuál es la altura máxima?</p>
+   ${M("V=\\left(-\\dfrac{b}{2a},\\ -\\dfrac{\\Delta}{4a}\\right)")}
+   ${steps([["Coeficientes","\\(a=-5,\\ b=20,\\ c=10\\)"],["\\(a\\lt0\\) → abre hacia abajo","Sube, llega a un máximo (el vértice) y baja"],["Discriminante","\\(\\Delta=20^2-4(-5)(10)=400+200=600\\)"],["Primera coordenada (cuándo)","\\(t=-\\dfrac{20}{2(-5)}=2\\)"],["Segunda coordenada (cuánto)","\\(h=-\\dfrac{600}{4(-5)}=30\\)"]])}
+   ${graph({x:[-1,5],y:[-5,35],sx:1,sy:5,h:260,fns:[{f:t=>-5*t*t+20*t+10,c:"g",l:"h(t) = −5t² + 20t + 10"}],pts:[[2,30,0,"V(2, 30)"]],alt:"Parábola que abre hacia abajo con vértice en (2, 30)"})}
+   ${box("ok","Respuesta","<p>Altura máxima <b>30</b>, en \\(t=2\\). Comprobación: \\(h(2)=-20+40+10=30\\) ✓</p>")}`},
+
+  ],
+  traps:["<b>Radicales y fracciones → verificar al final.</b> Pasó en b) y e).", "\\(\\sqrt{x^2}=|x|\\): el cuadrado no mata la raíz.", "Si \\(b=-4\\), \\(-b=+4\\): escribe \\(-(-4)\\).", "\\(\\sqrt{ab}=\\sqrt a\\sqrt b\\), pero \\(\\sqrt{a+b}\\ne\\sqrt a+\\sqrt b\\).", "\\(a\\lt0\\) → la parábola abre <b>hacia abajo</b> (∩).", "La altura máxima es la <b>segunda</b> coordenada del vértice.", "Lee el enunciado completo (el «+7» de los hermanos)."],
+  self:[["¿Cuántas raíces máximo tiene una ecuación de grado 4?", "4 (reales o complejas)."], ["Δ negativo significa…", "Ninguna raíz real: la parábola no corta el eje x."], ["\\(\\sqrt{(-5)^2}\\)", "\\(|-5|=5\\)."], ["Resuelve \\(x^2-5x+6=0\\)", "\\((x-2)(x-3)=0\\) → 2 y 3."], ["Vértice de \\(ax^2+bx+c\\)", "\\(\\left(-\\tfrac b{2a},-\\tfrac\\Delta{4a}\\right)\\)."], ["¿Por qué \\(x=3\\) no sirve en el ejercicio e)?", "Hace cero el denominador."]],
+  quiz:[
+   {q:"¿Qué grado tiene \\(2x-5x^3+7=0\\) y cuántas raíces puede tener como máximo?", a:"Grado 3, máximo 3", w:["Grado 1, máximo 1","Grado 3, exactamente 3 reales","Grado 7, máximo 7"], ex:"El grado es el mayor exponente (3) y una ecuación de grado n tiene como máximo n raíces.", hint:"El grado no es el coeficiente ni el término independiente."},
+   {q:"¿Cuántas raíces reales tiene \\(x^2+2x+5=0\\)?", a:"Ninguna", w:["Una","Dos","Infinitas"], ex:"\\(\\Delta=4-20=-16\\lt0\\): la parábola no corta el eje x.", hint:"Calcula \\(b^2-4ac\\) y mira su signo."},
+   {q:"Al resolver \\(\\sqrt{x+3}=x-3\\) salen \\(x=1\\) y \\(x=6\\). ¿Cuál es la solución?", a:"Solo \\(x=6\\)", w:["Solo \\(x=1\\)","Las dos","Ninguna"], ex:"Con \\(x=1\\): \\(2=-2\\) ✗. Con \\(x=6\\): \\(3=3\\) ✓. Con radicales siempre se verifica.", hint:"Sustituye cada valor en la ecuación original."},
+   {q:"En \\(h(t)=-5t^2+20t+10\\), ¿qué representa la segunda coordenada del vértice?", a:"La altura máxima", w:["El tiempo en que llega al máximo","El tiempo en que cae al suelo","La altura inicial"], ex:"La primera coordenada (\\(t=2\\)) dice cuándo; la segunda (\\(h=30\\)) dice cuánto.", hint:"La segunda coordenada es la variable dependiente."},
+   {q:"¿Cuál es la simplificación correcta de \\(\\sqrt8\\)?", a:"\\(2\\sqrt2\\)", w:["\\(4\\)","\\(2\\sqrt4\\)","\\(\\sqrt4+\\sqrt4\\)"], ex:"\\(\\sqrt8=\\sqrt{4\\cdot2}=\\sqrt4\\sqrt2=2\\sqrt2\\): la raíz se separa en productos.", hint:"Busca un cuadrado perfecto que divida a 8."},
+  ]},
+
+{ id:"m2", s:"Desigualdades", n:"02", name:"Intervalos, desigualdades y sistemas", week:"Semana 1",
+  desc:"Notación de intervalos, desigualdades lineales, cuadráticas y con fracciones por tabla de signos, y sistemas por intersección.",
+  slides:[
+  {t:"Intervalos, desigualdades y sistemas", cover:true, h:`<p class="lead">Una ecuación tiene pocas soluciones; una <b>inecuación</b> tiene infinitas, y se escriben con <b>intervalos</b>. La herramienta central es la <b>tabla de signos</b>.</p><div class="chips"><span class="chip">[ ] incluye</span><span class="chip">( ) no incluye</span><span class="chip">negativo voltea</span><span class="chip">tabla de signos</span><span class="chip">sistema = ∩</span></div>`},
+  {k:"Notación", t:"Tipos de intervalos", h:`
+   ${tbl(["Tipo","Notación","Desigualdad"],[["Abierto","\\((a,b)\\)","\\(a\\lt x\\lt b\\)"],["Cerrado","\\([a,b]\\)","\\(a\\le x\\le b\\)"],["Semiabierto","\\((a,b]\\) · \\([a,b)\\)","\\(a\\lt x\\le b\\) · \\(a\\le x\\lt b\\)"],["Infinito","\\((a,\\infty)\\) · \\([a,\\infty)\\)","\\(x\\gt a\\) · \\(x\\ge a\\)"],["Infinito","\\((-\\infty,a)\\) · \\((-\\infty,a]\\)","\\(x\\lt a\\) · \\(x\\le a\\)"]])}
+   ${box("bad","«Ni se les ocurra poner ∞ entre corchetes»","<p>∞ no es un número. Junto a \\(\\pm\\infty\\) va <b>siempre paréntesis</b>.</p>")}
+   ${box("info","En programación","<p><code>if (x >= a && x &lt; b)</code> es el intervalo \\([a,b)\\).</p>")}`},
+  {k:"Lineales", t:"Por un negativo se voltea", h:`
+   ${M("a\\lt b\\ \\text{ y }\\ c\\lt0 \\;\\Rightarrow\\; a\\cdot c\\gt b\\cdot c")}
+   <h3>\\(5x-9\\le8x+3\\)</h3>
+   ${steps([["Agrupar x a un lado","\\(5x-8x\\le3+9\\)"],["Operar","\\(-3x\\le12\\)"],["Dividir entre −3 → <b>se invierte</b>","\\(x\\ge-4\\)"],["Escribir el intervalo","\\(S=[-4,\\infty)\\)"]])}
+   ${box("an","Truco para no dividir entre negativo","<p>Pasa las x al lado donde queden positivas: \\(-12\\le3x \\Rightarrow -4\\le x\\).</p>")}`},
+  {k:"Tabla de signos", t:"Cuadrática: \\(x^2-2x-3\\le0\\)", h:`
+   ${flow([["0 a un lado","comparar con 0","1","n"],["Factorizar","con el coeficiente","2","b"],["Ceros","parten la recta","3","y"],["Valor de prueba","uno por tramo","4","p"],["Signos","quedarse con el pedido","5","g"]])}
+   ${steps([["Factorizar (suman −2, multiplican −3)","\\((x-3)(x+1)\\le0\\)"],["Ceros","\\(x=-1\\) y \\(x=3\\) → 3 tramos"]])}
+   ${sgn(["Tramo","Prueba","\\(x+1\\)","\\(x-3\\)","Producto"],[["\\((-\\infty,-1)\\)","−2","−","−","+"],["\\((-1,3)\\)","0","+","−","− ✔"],["\\((3,\\infty)\\)","4","+","+","+"]])}
+   ${box("ok","Respuesta","<p>\\(S=[-1,3]\\) (corchetes: con ≤ las raíces dan 0 y sirven).</p>")}
+   ${graph({x:[-3,5],y:[-5,6],sx:1,sy:1,h:240,band:[[-1,3,"g"]],fns:[{f:x=>x*x-2*x-3,c:"b",l:"x² − 2x − 3"}],pts:[[-1,0,0,"−1","l"],[3,0,0,"3"]],alt:"Parábola bajo el eje x entre −1 y 3"})}`},
+  {k:"Tabla de signos", t:"No olvides el coeficiente: \\(-2x^2-x+1\\le0\\)", h:`
+   ${steps([["Fórmula general (a = −2, b = −1, c = 1)","\\(x=\\dfrac{1\\pm\\sqrt{1+8}}{-4}=\\dfrac{1\\pm3}{-4}\\) → \\(x=-1,\\ x=\\tfrac12\\)"],["Factorizar <b>con el coeficiente</b>","\\(-2(x+1)\\left(x-\\tfrac12\\right)\\le0\\)"]])}
+   ${sgn(["Tramo","\\(-2\\)","\\(x+1\\)","\\(x-\\frac12\\)","Producto"],[["\\((-\\infty,-1)\\)","−","−","−","− ✔"],["\\((-1,\\frac12)\\)","−","+","−","+"],["\\((\\frac12,\\infty)\\)","−","+","+","− ✔"]])}
+   ${box("ok","Respuesta","<p>\\(S=(-\\infty,-1]\\cup\\left[\\tfrac12,\\infty\\right)\\)</p>")}
+   ${box("bad","Error del tablero","<p>La tabla se hizo sin el \\(-2\\) y salió \\([-1,\\tfrac12]\\). El −2 voltea todos los signos: con \\(a\\lt0\\) la parábola es negativa <b>afuera</b> de las raíces.</p>")}`},
+  {k:"Fracciones", t:"\\(\\dfrac{x+3}{x-5}\\gt-3\\)", h:`
+   ${box("bad","Antes de la tabla","<p>Compara con <b>0</b>, no con −3. Y no multipliques en cruz: no sabes el signo de \\(x-5\\).</p>")}
+   ${steps([["Sumar 3 a ambos lados","\\(\\dfrac{x+3}{x-5}+3\\gt0\\)"],["Común denominador","\\(\\dfrac{(x+3)+3(x-5)}{x-5}\\gt0\\)"],["Distributiva","\\(\\dfrac{4x-12}{x-5}\\gt0\\)"],["Ceros","numerador \\(x=3\\) · denominador \\(x=5\\) (nunca entra)"]])}
+   ${sgn(["Tramo","Prueba","\\(4x-12\\)","\\(x-5\\)","Fracción"],[["\\((-\\infty,3)\\)","0","−","−","+ ✔"],["\\((3,5)\\)","4","+","−","−"],["\\((5,\\infty)\\)","6","+","+","+ ✔"]])}
+   ${box("ok","Respuesta","<p>\\(S=(-\\infty,3)\\cup(5,\\infty)\\). Si fuera \\(\\ge\\), el 3 entraría; el 5 nunca.</p>")}`},
+  {k:"Sistemas", t:"Sistema: las dos a la vez → ∩", h:`
+   <p>\\(3x-6\\lt9\\) <b>y</b> \\(x^2-9x-10\\ge0\\)</p>
+   ${steps([["Primera: sumar 6 y dividir entre 3","\\(x\\lt5\\) → \\(S_1=(-\\infty,5)\\)"],["Segunda: \\(\\Delta=81+40=121\\)","\\(x=\\dfrac{9\\pm11}{2}\\) → 10 y −1"],["Tabla de \\((x-10)(x+1)\\ge0\\)","\\(S_2=(-\\infty,-1]\\cup[10,\\infty)\\)"],["Intersecar \\(S_1\\cap S_2\\)","Solo comparten \\((-\\infty,-1]\\)"]])}
+   ${tbl(["Zona","¿S₁?","¿S₂?","¿Las dos?"],[["\\((-\\infty,-1]\\)","✔","✔","<b>sí</b>"],["\\((-1,5)\\)","✔","✘","no"],["\\([5,10)\\)","✘","✘","no"],["\\([10,\\infty)\\)","✘","✔","no"]])}
+   ${box("an","Una desigualdad vs un sistema","<p>En <b>una</b> desigualdad la solución está «aquí <b>o</b> aquí» → \\(\\cup\\). En un <b>sistema</b> se cumplen las dos «<b>y</b>» → \\(\\cap\\). Dibuja cada solución con un color y busca dónde se cruzan.</p>")}`},
+
+  ],
+  traps:["Por un número <b>negativo</b> se voltea la desigualdad.", "Junto a \\(\\infty\\) va siempre <b>paréntesis</b>.", "Cero del denominador: <b>nunca entra</b>.", "Haz la tabla <b>con el coeficiente</b> de adelante (el −2).", "Primero deja <b>0 a un lado</b>; no multipliques en cruz.", "Una desigualdad → \\(\\cup\\) · sistema → \\(\\cap\\).", "El valor de prueba debe caer <b>dentro</b> del tramo."],
+  self:[["\\(x\\ge a\\) como intervalo", "\\([a,\\infty)\\)."], ["Resuelve \\(x^2-9\\lt0\\)", "\\((-3,3)\\)."], ["¿Por qué \\(-x^2+4\\ge0\\) no se resuelve solo con \\((x-2)(x+2)\\)?", "Es \\(-(x-2)(x+2)\\): el menos voltea → \\([-2,2]\\)."], ["Sistema \\(x\\gt3\\) y \\(x\\lt6\\)", "\\((3,6)\\)."], ["Los 5 pasos de la tabla de signos", "0 a un lado · factorizar · ceros · prueba · signos."], ["\\(\\dfrac{3}{x+1}\\gt0\\)", "\\((-1,\\infty)\\): el 3 siempre es positivo."]],
+  quiz:[
+   {q:"¿Cómo se escribe \\(-2\\lt x\\le5\\)?", a:"\\((-2,5]\\)", w:["\\([-2,5)\\)","\\([-2,5]\\)","\\((-2,5)\\)"], ex:"−2 no se incluye (paréntesis); 5 sí (corchete).", hint:"≤ lleva corchete."},
+   {q:"Resuelve \\(-4x+1\\gt9\\)", a:"\\((-\\infty,-2)\\)", w:["\\((-2,\\infty)\\)","\\((-\\infty,2)\\)","\\([-2,\\infty)\\)"], ex:"\\(-4x\\gt8\\); al dividir entre −4 se invierte: \\(x\\lt-2\\).", hint:"Dividir entre un negativo voltea la desigualdad."},
+   {q:"En \\(\\dfrac{x+2}{x-4}\\ge0\\), ¿qué extremo lleva corchete?", a:"El −2", w:["El 4","Los dos","Ninguno"], ex:"El cero del numerador con ≥ entra; el cero del denominador nunca: \\((-\\infty,-2]\\cup(4,\\infty)\\).", hint:"Dividir entre 0 no existe."},
+   {q:"Un sistema de desigualdades se resuelve con…", a:"La intersección de las soluciones", w:["La unión de las soluciones","La suma de las soluciones","Solo la primera desigualdad"], ex:"x debe cumplir las dos a la vez («y»): eso es ∩.", hint:"¿«y» u «o»?"},
+   {q:"Entre 1 y 1,75, ¿qué valor de prueba sirve?", a:"1,5", w:["1,8","2","0"], ex:"El valor de prueba tiene que caer dentro del tramo. 1,8 ya está a la derecha de 1,75.", hint:"Debe estar entre los dos extremos."},
+  ]},
+
+{ id:"m3", s:"Valor absoluto", n:"03", name:"Valor absoluto: ecuaciones e inecuaciones", week:"Semana 1–2",
+  desc:"|A| = k, ecuaciones con dos valores absolutos por casos, identidad vs contradicción, y la técnica de elevar al cuadrado.",
+  slides:[
+  {t:"Valor absoluto", cover:true, h:`<p class="lead">Cada valor absoluto «cambia de fórmula» donde lo de adentro vale 0. Esos puntos parten la recta en <b>casos</b>; en cada caso se quitan las barras y se resuelve.</p><div class="chips"><span class="chip">V1 definición</span><span class="chip">puntos de cambio</span><span class="chip">identidad</span><span class="chip">contradicción</span><span class="chip">|A|² = A²</span></div>`},
+  {k:"Fórmulas", t:"Las propiedades del tema", h:`
+   ${tbl(["#","Propiedad"],[["<b>V1</b>","\\(|A|=A\\) si \\(A\\ge0\\) · \\(|A|=-A\\) si \\(A\\lt0\\)"],["<b>V2</b>","\\(-(a-b)=-a+b\\)"],["<b>V3</b>","Identidad (6 = 6) → todo el tramo · contradicción (12 = 80) → nada · un valor → solo si cae en el tramo"],["<b>V4</b>","\\(|A|^2=A^2\\) (elevar solo si ambos lados son ≥ 0)"]])}
+   <h3>\\(|2x-5|=7\\)</h3>
+   ${steps([["V1: \\(|A|=k \\Rightarrow A=k\\) o \\(A=-k\\)","\\(2x-5=7\\) o \\(2x-5=-7\\)"],["Despejar","\\(x=6\\) o \\(x=-1\\)"]])}`},
+  {k:"Por casos", t:"\\(|2x+6|+|2x-6|=80\\)", h:`
+   ${steps([["Puntos de cambio","\\(2x+6=0\\Rightarrow x=-3\\) · \\(2x-6=0\\Rightarrow x=3\\)"]])}
+   ${tbl(["Caso","\\(|2x+6|\\)","\\(|2x-6|\\)","Ecuación","Resultado"],[["\\(x\\lt-3\\)","\\(-2x-6\\)","\\(-2x+6\\)","\\(-4x=80\\)","\\(x=-20\\) ✔ cae"],["\\(-3\\le x\\lt3\\)","\\(2x+6\\)","\\(-2x+6\\)","\\(12=80\\)","contradicción ✘"],["\\(x\\ge3\\)","\\(2x+6\\)","\\(2x-6\\)","\\(4x=80\\)","\\(x=20\\) ✔ cae"]])}
+   ${box("ok","Respuesta","<p>\\(S=\\{-20,\\ 20\\}\\). Comprobación: \\(|46|+|34|=80\\) ✓</p>")}
+   ${box("info","¿Dónde quedó x = 3? (pregunta de clase)","<p>En el caso 3. Cada punto de cambio lleva el igual en <b>uno solo</b> de los casos: sin huecos y sin repetir.</p>")}`},
+  {k:"Por casos", t:"Identidad: \\(|2x-4|-|2x-1|=3\\)", h:`
+   ${tbl(["Caso","Quitar barras (V1) y repartir (V2)","Resultado"],[["\\(x\\lt\\tfrac12\\)","\\(-2x+4+2x-1=3\\)","\\(3=3\\): <b>identidad</b> → todo el tramo"],["\\(\\tfrac12\\le x\\lt2\\)","\\(-2x+4-2x+1=3\\)","\\(x=\\tfrac12\\) ✔ cae (lleva el igual)"],["\\(x\\ge2\\)","\\(2x-4-2x+1=3\\)","\\(-3=3\\): contradicción"]])}
+   ${box("ok","Respuesta","<p>\\(\\left(-\\infty,\\tfrac12\\right)\\cup\\left\\{\\tfrac12\\right\\}=\\left(-\\infty,\\tfrac12\\right]\\)</p>")}
+   ${box("bad","Ojo con lo dicho en clase","<p>En el caso 1 se habló de «contradicción», pero \\(3=3\\) es una <b>identidad</b>: todo \\(x\\lt\\tfrac12\\) cumple.</p>")}`},
+  {k:"Inecuación", t:"Elevar al cuadrado: \\(\\big||x-1|-1\\big|\\lt1\\)", h:`
+   ${steps([["V4 (los dos lados ≥ 0)","\\(\\big(|x-1|-1\\big)^2\\lt1\\)"],["Binomio al cuadrado","\\(|x-1|^2-2|x-1|+1\\lt1\\)"],["V4 y restar 1","\\((x-1)^2-2|x-1|\\lt0\\)"],["Caso \\(x\\ge1\\)","\\(x^2-4x+3\\lt0 \\Rightarrow (x-1)(x-3)\\lt0\\) → \\((1,3)\\)"],["Caso \\(x\\lt1\\)","\\(x^2-1\\lt0 \\Rightarrow (x-1)(x+1)\\lt0\\) → \\((-1,1)\\)"]])}
+   ${box("ok","Respuesta","<p>\\(S=(-1,1)\\cup(1,3)\\). El 1 no entra: \\(|0-1|=1\\) y \\(1\\lt1\\) es falso.</p>")}
+   ${box("info","Pregunta de un compañero","<p>¿Elevar al cuadrado no afecta? Entre números no negativos, \\(a\\lt b\\Rightarrow a^2\\lt b^2\\). Con negativos falla: \\(-3\\lt2\\) pero \\(9\\gt4\\).</p>")}`},
+  {k:"Inecuación", t:"\\(|x-4|+|x-1|\\le9\\)", h:`
+   ${tbl(["Caso","Desigualdad","Tramo solución"],[["\\(x\\lt1\\)","\\(-2x+5\\le9 \\Rightarrow -2x\\le4 \\Rightarrow x\\ge-2\\) (se invierte)","\\([-2,1)\\)"],["\\(1\\le x\\lt4\\)","\\(3\\le9\\): identidad","\\([1,4)\\)"],["\\(x\\ge4\\)","\\(2x-5\\le9 \\Rightarrow x\\le7\\)","\\([4,7]\\)"]])}
+   ${box("ok","Respuesta","<p>Uniendo: \\(S=[-2,7]\\). Comprobación: \\(x=-2\\): \\(6+3=9\\) ✓ · \\(x=8\\): \\(11\\) ✘</p>")}
+   ${graph({x:[-4,9],y:[0,14],sx:1,sy:2,h:240,band:[[-2,7,"g"]],hl:[9],fns:[{f:x=>Math.abs(x-4)+Math.abs(x-1),c:"b",l:"|x − 4| + |x − 1|"}],pts:[[-2,9,0,"(−2, 9)","l"],[7,9,0,"(7, 9)"]],alt:"La gráfica queda bajo y = 9 entre −2 y 7"})}`},
+
+  ],
+  traps:["\\(|A|=k\\Rightarrow A=k\\) <b>o</b> \\(A=-k\\).", "Identidad → <b>todo el tramo</b>; contradicción → nada.", "Un valor suelto sirve solo si <b>cae en su caso</b>.", "Al restar un valor absoluto, reparte el menos (V2).", "El igual va en <b>un solo</b> caso vecino.", "Elevar al cuadrado solo si los dos lados son ≥ 0."],
+  self:[["\\(|x+1|=4\\)", "\\(x=3\\) o \\(x=-5\\)."], ["\\(|x|+|x-2|\\le4\\)", "\\([-1,3]\\)."], ["Puntos de cambio de \\(|x-4|+|x-1|\\)", "\\(x=1\\) y \\(x=4\\)."], ["¿Qué es V2?", "\\(-(a-b)=-a+b\\)."], ["\\(|A|^2\\)", "\\(A^2\\)."]],
+  quiz:[
+   {q:"Si en un caso queda \\(5=5\\), ¿qué significa?", a:"Todo el tramo es solución", w:["No hay solución en el tramo","La solución es x = 5","Hay que elevar al cuadrado"], ex:"Es una identidad: se cumple para cualquier x de ese caso.", hint:"Una igualdad que siempre es cierta…"},
+   {q:"Resuelve \\(|x+1|=4\\)", a:"\\(x=3\\) o \\(x=-5\\)", w:["Solo \\(x=3\\)","\\(x=-3\\) o \\(x=5\\)","\\(x=\\pm4\\)"], ex:"\\(x+1=4\\) o \\(x+1=-4\\).", hint:"No olvides la opción negativa."},
+   {q:"Resuelve \\(|x-1|+|x+1|=2\\)", a:"\\([-1,1]\\)", w:["\\(\\{-1,1\\}\\)","\\((-1,1)\\)","\\(\\mathbb{R}\\)"], ex:"En el caso del medio queda \\(2=2\\) (identidad) y los extremos también cumplen.", hint:"Revisa el caso \\(-1\\le x\\lt1\\)."},
+   {q:"¿Cuándo se puede elevar al cuadrado una desigualdad sin dañarla?", a:"Cuando ambos lados son mayores o iguales a 0", w:["Siempre","Cuando hay un solo valor absoluto","Cuando el lado derecho es negativo"], ex:"Entre no negativos, \\(a\\lt b\\Rightarrow a^2\\lt b^2\\).", hint:"Piensa en −3 &lt; 2."},
+   {q:"Puntos de cambio de \\(|2x-4|-|2x-1|\\)", a:"\\(x=2\\) y \\(x=\\tfrac12\\)", w:["\\(x=4\\) y \\(x=1\\)","\\(x=-2\\) y \\(x=-\\tfrac12\\)","\\(x=0\\)"], ex:"Donde lo de adentro vale 0: \\(2x-4=0\\) y \\(2x-1=0\\).", hint:"Iguala cada interior a 0."},
+  ]},
+
+{ id:"m4", s:"Ruffini", n:"04", name:"Ruffini y ecuaciones de orden n", week:"Semana 1",
+  desc:"Divisores del término independiente, división sintética y algoritmo de la división para bajar el grado de un polinomio.",
+  slides:[
+  {t:"Ruffini y ecuaciones de orden n", cover:true, h:`<p class="lead">Para un polinomio de grado 3 o más: prueba los <b>divisores</b> del término independiente; si el residuo da 0, encontraste una raíz y el polinomio baja un grado.</p><div class="chips"><span class="chip">divisores de a₀</span><span class="chip">residuo 0</span><span class="chip">raíz r → (x − r)</span><span class="chip">ordenado y completo</span></div>`},
+  {k:"Método", t:"El algoritmo del profe", h:`
+   ${M("P(x)=D(x)\\cdot Q(x)+R(x)")}
+   ${flow([["Candidatos","divisores de a₀","1","b"],["Ruffini","multiplicar y sumar","2","y"],["Residuo 0","raíz → factor (x − r)","3","g"],["Repetir","con el cociente","4","p"]])}
+   ${box("bad","Antes de Ruffini","<p>El polinomio debe estar <b>ordenado</b> y <b>completo</b>: si falta una potencia, se escribe 0. En \\(x^3-4x+3\\) los coeficientes son \\(1,\\ 0,\\ -4,\\ 3\\).</p>")}`},
+  {k:"Resuelto", t:"\\(3x^3+6x^2-3x-6=0\\)", h:`
+   ${steps([["Candidatos: divisores de −6","\\(\\pm1,\\ \\pm2,\\ \\pm3,\\ \\pm6\\)"]])}
+   <h3>Pruebo x = 1 · coeficientes 3, 6, −3, −6</h3>
+   <div class="ruffini"><div class="r-row"><span class="r-k">1</span><span>3</span><span>6</span><span>−3</span><span>−6</span></div><div class="r-row mid"><span></span><span></span><span>3</span><span>9</span><span>6</span></div><div class="r-row res"><span></span><span>3</span><span>9</span><span>6</span><span class="z">0</span></div></div>
+   <p>Se baja el 3; se multiplica por 1 y se suma: 6 + 3 = 9; −3 + 9 = 6; −6 + 6 = <b>0</b> ✓</p>
+   ${steps([["Residuo 0 → factor \\((x-1)\\)","\\((x-1)(3x^2+9x+6)\\)"],["Ruffini con x = −1 en el cociente","3, 9, 6 → 3, 6, <b>0</b> → \\((x-1)(x+1)(3x+6)\\)"],["Factor común","\\(3(x-1)(x+1)(x+2)=0\\)"]])}
+   ${box("ok","Soluciones","<p>\\(x=1,\\ -1,\\ -2\\)</p>")}`},
+  {k:"Dudas", t:"Las preguntas de la clase", h:`
+   ${box("info","Si la raíz es 1, ¿por qué el factor es (x − 1)? (pregunta de clase)","<p>Es un despeje: de \\(x=1\\), el 1 pasa restando: \\(x-1=0\\). Si la raíz es −2: \\(x+2=0\\).</p>")}
+   ${box("info","¿Importa con qué divisor empiezo?","<p>No. Lo único que cuenta es que el residuo dé 0. Si no da, prueba otro.</p>")}
+   ${box("an","Para qué sirve","<p>Ruffini <b>baja el grado</b>: de 3 a 2, y la cuadrática ya sale con fórmula general. Vuelve a aparecer en límites (factorizar para quitar el 0/0).</p>")}`},
+
+  ],
+  traps:["Raíz \\(r\\) → factor \\((x-r)\\): raíz 1 → \\((x-1)\\).", "Polinomio <b>ordenado y completo</b>: 0 en lo que falta.", "Se <b>multiplica</b> por r y se <b>suma</b>.", "No te quedes con la cuadrática final sin factorizar."],
+  self:[["Candidatos de Ruffini", "Divisores del término independiente."], ["Algoritmo de la división", "\\(P=D\\cdot Q+R\\); si R = 0, D es factor."], ["Raíz −2 → factor…", "\\((x+2)\\)."], ["Soluciones de \\(3x^3+6x^2-3x-6=0\\)", "1, −1, −2."]],
+  quiz:[
+   {q:"¿Qué candidatos pruebas en \\(x^3-2x^2-5x+6=0\\)?", a:"\\(\\pm1,\\pm2,\\pm3,\\pm6\\)", w:["\\(\\pm1,\\pm2,\\pm5\\)","Solo \\(1,2,3,6\\)","\\(\\pm1,\\pm5\\)"], ex:"Los divisores del término independiente 6, con los dos signos.", hint:"Mira el término sin x."},
+   {q:"Si Ruffini con \\(x=-3\\) da residuo 0, ¿qué factor escribes?", a:"\\((x+3)\\)", w:["\\((x-3)\\)","\\((3x)\\)","\\((x+0)\\)"], ex:"\\(x=-3\\Rightarrow x+3=0\\).", hint:"Despeja la raíz."},
+   {q:"¿Qué coeficientes usas para \\(x^3-4x+3\\)?", a:"\\(1,\\ 0,\\ -4,\\ 3\\)", w:["\\(1,\\ -4,\\ 3\\)","\\(3,\\ -4,\\ 1\\)","\\(1,\\ 4,\\ 3\\)"], ex:"Falta \\(x^2\\): se escribe 0 en su lugar.", hint:"Ordenado y completo."},
+   {q:"Factoriza \\(x^3-7x+6\\)", a:"\\((x-1)(x-2)(x+3)\\)", w:["\\((x+1)(x+2)(x-3)\\)","\\((x-1)(x+6)\\)","\\((x-1)^2(x+6)\\)"], ex:"x = 1 da residuo 0 y queda \\(x^2+x-6=(x+3)(x-2)\\).", hint:"Prueba x = 1."},
+   {q:"En Ruffini, en cada columna se…", a:"Multiplica por r y se suma", w:["Multiplica por r y se resta","Divide entre r y se suma","Suma r"], ex:"Se baja el primer coeficiente, se multiplica por r y se suma al siguiente.", hint:"División sintética: multiplicar y sumar."},
+  ]},
+
+{ id:"m5", s:"Funciones", n:"05", name:"Funciones, dominio, rango y transformaciones", week:"Semana 2",
+  desc:"Qué es una función, dominio y rango, crecimiento, función irracional, a trozos y cómo mover, reflejar y estirar una gráfica base.",
+  slides:[
+  {t:"Funciones y transformaciones", cover:true, h:`<p class="lead">Una función asigna a cada entrada <b>un único</b> resultado, como una función en programación. Para graficar, se parte de una <b>función base</b> y se mueve, refleja o estira.</p><div class="chips"><span class="chip">recta vertical</span><span class="chip">Dom · Rang</span><span class="chip">a trozos</span><span class="chip">T1–T6</span><span class="chip">E1–E4</span><span class="chip">Larson P.3</span></div>`},
+  {k:"Dominio", t:"Dominio y rango", h:`
+   ${box("info","N2 · Dominio","<p>Denominador \\(\\ne0\\) · lo de adentro de una raíz par \\(\\ge0\\). El <b>rango</b> no siempre se calcula: hay que despejar x y ver qué y sirven.</p>")}
+   <h3>\\(f(t)=\\dfrac{t^4-1}{t^2-9t+20}\\)</h3>
+   ${steps([["N2: solo restringe el denominador","\\(t^2-9t+20\\ne0\\)"],["Factorizar (−4 y −5)","\\((t-4)(t-5)\\ne0\\)"],["Resultado","\\(\\text{Dom}f=\\mathbb{R}-\\{4,5\\}\\)"]])}
+   <h3>\\(f(x)=\\sqrt{x^2-5x+4}\\)</h3>
+   ${steps([["N2: raíz par","\\(x^2-5x+4\\ge0\\)"],["Fórmula general","\\(x=\\dfrac{5\\pm3}{2}\\) → 4 y 1"],["Tabla de \\((x-4)(x-1)\\ge0\\)","\\(\\text{Dom}f=(-\\infty,1]\\cup[4,\\infty)\\)"]])}
+   ${box("bad","\\(f(a+b)\\ne a^2+b^2\\)","<p>Con \\(f(x)=x^2\\): \\(f(a+b)=(a+b)^2=a^2+2ab+b^2\\). Se sustituye <b>todo</b> el paréntesis.</p>")}`},
+  {k:"¿Función?", t:"Prueba de la recta vertical y crecimiento", h:`
+   ${tbl(["Expresión","¿Función de x?","Por qué"],[["\\(x=y^2-2\\)","No","\\(y=\\pm\\sqrt{x+2}\\): para x = 2 salen y = 2 y y = −2"],["\\(y=\\sqrt{x+2}\\)","Sí","La raíz da solo el valor no negativo: la mitad de arriba"],["\\(x^2+y^2=1\\)","No","x = 0 da y = ±1"]])}
+   <h3>¿Para qué a crece \\(f(x)=(3-2a)x+2\\)?</h3>
+   ${steps([["M1: recta con \\(m=3-2a\\)","Creciente ⇔ \\(m\\gt0\\)"],["Resolver","\\(3-2a\\gt0 \\Rightarrow a\\lt\\tfrac32\\)"],["Resultado","\\(a\\in\\left(-\\infty,\\tfrac32\\right)\\)"]])}`},
+  {k:"A trozos", t:"Función a trozos: rango tramo por tramo", h:`
+   ${M("f(x)=\\begin{cases}2, & x\\le-1\\\\ 2x^2-2, & -1\\lt x\\lt1\\\\ x, & x\\ge1\\end{cases}")}
+   ${graph({x:[-4,4],y:[-3,4],sx:1,sy:1,h:250,fns:[{f:x=>2,d:[-4,-1],c:"b"},{f:x=>2*x*x-2,d:[-0.999,0.999],c:"g"},{f:x=>x,d:[1,4],c:"p"}],pts:[[-1,2,0,"","b"],[-1,0,1,"","g"],[1,0,1,"","g"],[1,1,0,"(1, 1)","p"],[0,-2,0,"(0, −2)","g"]],alt:"Función a trozos: recta horizontal, parábola y recta y = x"})}
+   ${steps([["Tramo 1","siempre 2 → \\(\\{2\\}\\)"],["Tramo 2: vértice \\((0,-2)\\)","de −2 hasta casi 0 → \\([-2,0)\\)"],["Tramo 3: y = x desde (1, 1)","\\([1,\\infty)\\)"]])}
+   ${box("ok","Rango","<p>\\([-2,0)\\cup[1,\\infty)\\). El 0 no entra: la parábola vale 0 en ±1, que están excluidos (puntos vacíos).</p>")}`},
+  {k:"Transformaciones", t:"Mover, reflejar y estirar", h:`
+   ${tbl(["#","Forma","Efecto"],[["T1 · T2","\\(f(x)\\pm c\\)","sube / baja c"],["T3 · T4","\\(f(x+c)\\) · \\(f(x-c)\\)","<b>izquierda</b> / <b>derecha</b> c"],["T5","\\(f(-x)\\)","espejo en el eje y"],["T6","\\(-f(x)\\)","espejo en el eje x"],["E1 · E2","\\(c\\,f(x)\\) · \\(\\tfrac1c f(x)\\)","alarga / comprime vertical"],["E3 · E4","\\(f(cx)\\) · \\(f(x/c)\\)","comprime / alarga horizontal"]])}
+   ${box("an","Adentro vs afuera","<p><b>Afuera</b> afecta a y: normal. <b>Adentro</b> afecta a x: horizontal y al revés. Orden: primero lo de adentro, luego reflexión, al final lo vertical.</p>")}`},
+  {k:"Transformaciones", t:"\\(f(x)=-\\sqrt{x+3}-5\\) paso a paso", h:`
+   ${steps([["Base","\\(\\sqrt x\\) empieza en \\((0,0)\\)"],["T3: \\(\\sqrt{x+3}\\)","3 a la izquierda → \\((-3,0)\\)"],["T6: \\(-\\sqrt{x+3}\\)","espejo en el eje x → baja"],["T2: \\(-5\\)","baja 5 → arranca en \\((-3,-5)\\)"]])}
+   ${graph({x:[-4,6],y:[-9,4],sx:1,sy:1,h:260,fns:[{f:x=>Math.sqrt(x),d:[0,6],c:"w",l:"√x"},{f:x=>Math.sqrt(x+3),d:[-3,6],c:"b",l:"√(x+3)"},{f:x=>-Math.sqrt(x+3)-5,d:[-3,6],c:"g",l:"−√(x+3) − 5"}],pts:[[-3,-5,0,"(−3, −5)","l","g"]],alt:"De raíz de x a menos raíz de x más 3 menos 5"})}
+   ${box("ok","Resultado","<p>Dom \\([-3,\\infty)\\) · Rang \\((-\\infty,-5]\\)</p>")}`},
+  {k:"Transformaciones", t:"Función racional \\(\\dfrac{4-2x}{1-x}\\)", h:`
+   ${steps([["Factor común 2","\\(\\dfrac{2(2-x)}{1-x}\\)"],["Escribir \\(2-x=1+(1-x)\\)","\\(\\dfrac{2(1+(1-x))}{1-x}\\)"],["Separar la fracción","\\(f(x)=2\\left(\\dfrac{1}{1-x}+1\\right)\\)"]])}
+   ${tbl(["Paso","Función","Qué hace"],[["Base","\\(\\tfrac1x\\)","asíntotas x = 0, y = 0"],["T5","\\(\\tfrac{1}{-x}\\)","espejo en el eje y"],["T4","\\(\\tfrac{1}{-(x-1)}\\)","1 a la derecha → x = 1"],["T1","\\(\\tfrac{1}{1-x}+1\\)","sube 1"],["E1","\\(2\\left(\\tfrac{1}{1-x}+1\\right)\\)","alarga ×2 → y = 2"]])}
+   ${graph({x:[-4,6],y:[-6,10],sx:1,sy:2,h:250,vl:[1],hl:[2],fns:[{f:x=>(4-2*x)/(1-x),c:"g",l:"(4 − 2x)/(1 − x)"}],pts:[[0,4,0,"(0, 4)","l"],[2,0,0,"(2, 0)"]],alt:"Hipérbola con asíntotas x = 1 y y = 2"})}`},
+
+  ],
+  traps:["\\(f(x+3)\\) va a la <b>izquierda</b>.", "\\(-f(x)\\) refleja en el eje x; \\(f(-x)\\) en el eje y.", "\\(2f(x)\\) estira; \\(f(x)+2\\) sube.", "\\(f(2x)\\) <b>comprime</b>, no alarga.", "El numerador no restringe el dominio.", "\\(f(a+b)\\ne a^2+b^2\\).", "A trozos: revisa si los extremos están incluidos."],
+  self:[["Prueba de la recta vertical", "Es función si ninguna vertical la corta más de una vez."], ["\\(f(x)=x^2\\): \\(f(x+1)\\)", "\\(x^2+2x+1\\)."], ["¿Para qué k decrece \\((k-4)x\\)?", "\\(k\\lt4\\)."], ["Pasos de \\(-(x+1)^3+2\\) desde \\(x^3\\)", "1 a la izquierda, reflejar en el eje x, subir 2."], ["Asíntotas de \\(\\tfrac{4-2x}{1-x}\\)", "\\(x=1\\) y \\(y=2\\)."], ["Rango de \\(x^2\\)", "\\([0,\\infty)\\)."]],
+  quiz:[
+   {q:"Dominio de \\(g(x)=\\dfrac{x}{x^2-4}\\)", a:"\\(\\mathbb{R}-\\{-2,2\\}\\)", w:["\\(\\mathbb{R}-\\{0\\}\\)","\\(\\mathbb{R}-\\{4\\}\\)","\\(\\mathbb{R}\\)"], ex:"El denominador se anula en \\(x=\\pm2\\); el numerador no restringe.", hint:"Solo el denominador restringe."},
+   {q:"¿Qué le hace \\(f(x+3)\\) a la gráfica?", a:"La mueve 3 a la izquierda", w:["La mueve 3 a la derecha","La sube 3","La estira por 3"], ex:"Adentro es horizontal y al revés (T3).", hint:"Adentro → al revés."},
+   {q:"¿Qué hace \\(f(2x)\\)?", a:"Comprime horizontalmente por 2", w:["Alarga horizontalmente por 2","Alarga verticalmente por 2","Mueve 2 a la izquierda"], ex:"La gráfica llega al doble de rápido a cada valor (E3).", hint:"Multiplicar adentro…"},
+   {q:"Dominio de \\(\\sqrt{9-x^2}\\)", a:"\\([-3,3]\\)", w:["\\((-3,3)\\)","\\(\\mathbb{R}\\)","\\((-\\infty,-3]\\cup[3,\\infty)\\)"], ex:"\\(9-x^2\\ge0 \\Rightarrow x^2\\le9\\).", hint:"Raíz par → adentro ≥ 0."},
+   {q:"Asíntotas de \\(\\dfrac{3}{x+2}-1\\)", a:"\\(x=-2\\) y \\(y=-1\\)", w:["\\(x=2\\) y \\(y=1\\)","\\(x=-2\\) y \\(y=3\\)","\\(x=3\\) y \\(y=-1\\)"], ex:"Base \\(1/x\\): 2 a la izquierda y baja 1.", hint:"Base 1/x con T3 y T2."},
+  ]},
+
+{ id:"m6", s:"Exp · Log · Trig", n:"06", name:"Exponenciales, logaritmos y trigonometría", week:"Semana 2",
+  desc:"Crecimiento de aˣ, logaritmos y escala de Richter, interés continuo, circunferencia unitaria, rangos y ecuaciones trigonométricas.",
+  slides:[
+  {t:"Exponenciales, logaritmos y trigonometría", cover:true, h:`<p class="lead">Las funciones que no son polinomios: crecen como el interés, miden terremotos o se repiten en ciclos. Todas usan las <b>transformaciones</b> del módulo anterior.</p><div class="chips"><span class="chip">aˣ</span><span class="chip">log ⇔ exp</span><span class="chip">Pe^{rt}</span><span class="chip">(cos θ, sen θ)</span><span class="chip">períodos</span><span class="chip">Larson cap. 5 · C.3</span></div>`},
+  {k:"Exponencial", t:"La función \\(a^x\\)", h:`
+   ${tbl(["#","Propiedad"],[["X1","\\(a\\gt1\\) → creciente · \\(0\\lt a\\lt1\\) → decreciente"],["X2","Pasa por \\((0,1)\\) porque \\(a^0=1\\)"],["X3","Dom \\(\\mathbb{R}\\) · Rang \\((0,\\infty)\\) · asíntota \\(y=0\\) · sin raíces"]])}
+   ${graph({x:[-3,3],y:[-0.5,6],sx:1,sy:1,h:240,hl:[0],fns:[{f:x=>Math.pow(2,x),c:"g",l:"2ˣ crece"},{f:x=>Math.pow(.5,x),c:"b",l:"(½)ˣ = 2⁻ˣ decrece"},{f:x=>Math.pow(5,x)/5,c:"p",l:"⅕·5ˣ"}],pts:[[0,1,0,"(0, 1)"],[0,0.2,0,"(0, ⅕)","","p"]],alt:"Exponenciales creciente y decreciente"})}
+   ${box("bad","El corte con el eje y","<p>«Pasa por (0, 1)» es solo para \\(a^x\\) sola. \\(\\tfrac15\\cdot5^x\\) corta en \\(\\left(0,\\tfrac15\\right)\\).</p>")}`},
+  {k:"Logaritmo", t:"Logaritmos: L1 y L2", h:`
+   ${M("\\log_a y=x \\iff a^x=y \\qquad \\log_a(a^x)=x \\qquad a^{\\log_a y}=y")}
+   <h3>Si \\(f(x)=\\log_3(x^2)\\), ¿para qué x vale 4?</h3>
+   ${steps([["L1: pasar a exponencial","\\(3^4=x^2\\)"],["Despejar","\\(x^2=81 \\Rightarrow x=\\pm9\\)"],["L2: comprobar","\\(f(\\pm9)=\\log_3 81=\\log_3(3^4)=4\\) ✓"]])}
+   ${box("bad","El −9 sí sirve","<p>Lo de adentro es \\(x^2=81\\gt0\\). Si fuera \\(2\\log_3 x\\), el −9 no serviría.</p>")}`},
+  {k:"Aplicación", t:"Richter e interés continuo", h:`
+   <h3>México 7,7 vs Chile 9,5 con \\(M=\\log(10^4 I)\\)</h3>
+   ${steps([["L1: elevar 10 a ambos lados","\\(10^{7{,}7}=10^4 I_M \\Rightarrow I_M=10^{3{,}7}\\)"],["Igual para Chile","\\(I_C=10^{5{,}5}\\)"],["Cociente: se restan exponentes","\\(\\dfrac{I_C}{I_M}=10^{1{,}8}\\approx63\\)"]])}
+   ${box("an","Escala logarítmica","<p>+1 punto = ×10 en intensidad. 1,8 puntos ≈ 63 veces, no 1,8 veces.</p>")}
+   <h3>\\(A=Pe^{rt}\\) con \\(P=500,\\ r=5{,}5\\%,\\ t=10\\)</h3>
+   ${steps([["Porcentaje a decimal","\\(r=0{,}055\\) → \\(rt=0{,}55\\)"],["Evaluar","\\(A=500\\,e^{0{,}55}\\approx500\\times1{,}733\\approx866{,}6\\)"]])}
+   ${box("info","Tu lado contable","<p>\\(Pe^{rt}\\) es interés <b>continuo</b>; el compuesto anual \\(P(1+r)^t\\approx854{,}1\\) da un poco menos.</p>")}`},
+  {k:"Trigonometría", t:"Circunferencia unitaria e identidades", h:`
+   ${tbl(["#","Fórmula"],[["R1","\\(x^2+y^2=1\\), punto \\((\\cos\\theta,\\ \\operatorname{sen}\\theta)\\)"],["R2","\\(\\tan=\\tfrac{\\operatorname{sen}}{\\cos}\\) · \\(\\sec=\\tfrac1{\\cos}\\) · \\(\\csc=\\tfrac1{\\operatorname{sen}}\\)"],["R3","\\(\\operatorname{sen}^2t+\\cos^2t=1\\) &nbsp;y&nbsp; \\(1+\\tan^2t=\\sec^2t\\)"],["R4","Período: sen y cos \\(2\\pi\\) · tan \\(\\pi\\)"],["R5","\\(-1\\le\\operatorname{sen}x\\le1\\) · \\(-1\\le\\cos x\\le1\\)"]])}
+   ${box("an","Para no confundirse","<p>Orden alfabético: <b>c</b>os va con <b>x</b>, <b>s</b>en va con <b>y</b>.</p>")}
+   <h3>Rango de \\(4\\cos2x+1\\)</h3>
+   ${steps([["R5 (el 2 de adentro no cambia valores)","\\(-1\\le\\cos2x\\le1\\)"],["E1: ×4","\\(-4\\le4\\cos2x\\le4\\)"],["T1: +1","\\(-3\\le4\\cos2x+1\\le5\\)"]])}
+   ${graph({x:[-3.2,3.2],y:[-4,6],sx:1.5708,sy:1,h:220,xl:{"-3.1416":"−π","-1.5708":"−π/2","1.5708":"π/2","3.1416":"π"},hl:[-3,5],fns:[{f:x=>4*Math.cos(2*x)+1,c:"g",l:"4cos 2x + 1"},{f:x=>Math.cos(x),c:"w",l:"cos x"}],alt:"Coseno estirado y desplazado con rango de −3 a 5"})}`},
+  {k:"Trigonometría", t:"\\(\\operatorname{sen}x=\\cos x\\) en \\([-2\\pi,2\\pi]\\)", h:`
+   ${steps([["Dividir entre \\(\\cos x\\) (R2)","\\(\\tan x=1\\)"],["Ángulo base","\\(x=\\tfrac\\pi4\\) (a 45° los catetos son iguales)"],["R4: período π de la tangente","\\(\\tfrac\\pi4\\pm\\pi\\), \\(\\tfrac\\pi4-2\\pi\\)"]])}
+   ${box("ok","4 raíces","<p>\\(-\\tfrac{7\\pi}4,\\ -\\tfrac{3\\pi}4,\\ \\tfrac\\pi4,\\ \\tfrac{5\\pi}4\\)</p>")}
+   ${box("bad","Cota no es rango","<p>Para \\(2\\operatorname{sen}x+\\cos x\\) se obtiene \\(-3\\le f\\le3\\), pero nunca llega a 3: seno y coseno no valen 1 en el mismo x.</p>")}`},
+
+  ],
+  traps:["No toda exponencial crece: base entre 0 y 1 decrece.", "\\(a^x\\) <b>no tiene raíces</b>.", "Con un factor delante cambia el corte con el eje y.", "Richter: compara con potencias de 10, no restando.", "\\(r=5{,}5\\%\\) → \\(0{,}055\\).", "El 2 de \\(\\cos2x\\) cambia el período, no el rango.", "\\(\\operatorname{sen}^2x=(\\operatorname{sen}x)^2\\), no \\(\\operatorname{sen}(x^2)\\)."],
+  self:[["Corte con el eje y de \\(3\\cdot2^x\\)", "\\((0,3)\\)."], ["\\(\\log_5(5^7)\\)", "7 (L2)."], ["\\(\\cot\\tfrac\\pi2\\)", "0, porque \\(\\cos\\tfrac\\pi2=0\\)."], ["\\(\\csc\\tfrac\\pi2\\)", "1."], ["\\(\\tan x=1\\) en \\([0,2\\pi]\\)", "\\(\\tfrac\\pi4\\) y \\(\\tfrac{5\\pi}4\\)."], ["\\(\\operatorname{sen}\\tfrac\\pi4\\)", "\\(\\tfrac{\\sqrt2}2\\)."]],
+  quiz:[
+   {q:"¿\\(0{,}8^x\\) crece o decrece?", a:"Decrece", w:["Crece","Es constante","Depende de x"], ex:"Base entre 0 y 1 → decreciente (X1).", hint:"Compara la base con 1."},
+   {q:"Resuelve \\(\\log_2x=5\\)", a:"\\(x=32\\)", w:["\\(x=10\\)","\\(x=25\\)","\\(x=2{,}5\\)"], ex:"L1: \\(2^5=x\\).", hint:"Pasa a forma exponencial."},
+   {q:"Sismos de 6 y 8: ¿cuántas veces más intenso el de 8?", a:"100 veces", w:["2 veces","20 veces","1000 veces"], ex:"2 puntos de diferencia → \\(10^2\\).", hint:"Cada punto es ×10."},
+   {q:"Rango de \\(3\\operatorname{sen}x-2\\)", a:"\\([-5,1]\\)", w:["\\([-3,3]\\)","\\([-1,1]\\)","\\([-2,3]\\)"], ex:"\\(-3\\le3\\operatorname{sen}x\\le3\\) y luego se resta 2.", hint:"Empieza con R5."},
+   {q:"Período de \\(\\cos(4x)\\)", a:"\\(\\tfrac\\pi2\\)", w:["\\(2\\pi\\)","\\(8\\pi\\)","\\(4\\pi\\)"], ex:"\\(2\\pi/4\\): el 4 de adentro comprime horizontalmente.", hint:"Divide el período base entre el número de adentro."},
+  ]},
+
+{ id:"m7", s:"Límites", n:"07", name:"Límites: concepto, cálculo y laterales", week:"Semana 3",
+  desc:"El límite como aproximación, tablas, la forma indeterminada 0/0, sustitución, factorizar y límites laterales.",
+  slides:[
+  {t:"Límites", cover:true, h:`<p class="lead">El límite <b>no es una evaluación, es una aproximación</b>: nos acercamos al punto por la izquierda y por la derecha y miramos a qué valor tienden las imágenes.</p><div class="chips"><span class="chip">L1 notación</span><span class="chip">L2 sustitución</span><span class="chip">L3 0/0</span><span class="chip">L5 laterales</span><span class="chip">L6 regla de oro</span><span class="chip">Larson 1.1–1.4</span></div>`},
+  {k:"Concepto", t:"Acercarse sin tocar", h:`
+   ${M("\\lim_{x\\to a}f(x)=L")}
+   ${box("an","Aquiles y la tortuga","<p>Siempre recorres la mitad de lo que falta: cada vez más cerca, nunca «llegas» con un paso.</p>")}
+   ${box("an","El puente caído","<p>Quedas con un amigo en un puente que se cayó: el <b>sitio</b> (el límite) sigue ahí aunque el <b>puente</b> (\\(f(a)\\)) no exista.</p>")}
+   ${tbl(["x","1,9","1,99","1,999","→ 2 ←","2,001","2,01","2,1"],[["\\(2x-1\\)","2,8","2,98","2,998","<b>→ 3 ←</b>","3,002","3,02","3,2"]])}`},
+  {k:"Método", t:"Cómo calcular un límite", h:`
+   ${flow([["¿a ∈ Dom?","polinómica o racional → sustituir (L2)","1","g"],["¿Da 0/0?","factorizar o racionalizar","2","y"],["¿A trozos?","laterales y comparar (L6)","3","p"]])}
+   ${box("bad","0/0 no es un número","<p>Es una <b>forma indeterminada</b> (L3). Nunca escribas «= 0/0»: escribe «F. I. (0/0)» y sigue reescribiendo.</p>")}
+   ${box("an","La cocina del profe","<p>No siempre se prende la estufa: primero miras qué tipo de función tienes y luego eliges la herramienta.</p>")}
+   <h3>Sustitución: \\(\\lim_{x\\to1}\\dfrac{2x^2+7x-2}{-3x+5}\\)</h3>
+   ${steps([["Dominio","\\(-3x+5\\ne0 \\Rightarrow x\\ne\\tfrac53\\); el 1 está"],["L2: sustituir","\\(\\dfrac{2+7-2}{-3+5}=\\dfrac72\\)"]])}`},
+  {k:"0/0", t:"Factorizar: \\(\\lim_{x\\to2}\\dfrac{4(x^2-4)}{x-2}\\)", h:`
+   ${steps([["Probar sustituir","\\(\\dfrac{4(4-4)}{2-2}\\) → F. I. \\(\\left(\\tfrac00\\right)\\)"],["L4: \\(a^2-b^2=(a-b)(a+b)\\)","\\(\\lim_{x\\to2}\\dfrac{4(x-2)(x+2)}{x-2}\\)"],["Simplificar el factor que da 0","\\(\\lim_{x\\to2}4(x+2)\\)"],["L2: ahora sí sustituir","\\(4(2+2)=16\\)"]])}
+   ${graph({x:[-1,4],y:[0,26],sx:1,sy:4,h:240,fns:[{f:x=>4*(x+2),c:"g",l:"4(x² − 4)/(x − 2)"}],pts:[[2,16,1,"hueco (2, 16)","l"]],alt:"Recta con un hueco en (2, 16)"})}
+   ${box("info","Fíjate","<p>La función no existe en 2 (hueco), pero el límite sí vale 16.</p>")}`},
+  {k:"0/0", t:"La tabla y el álgebra coinciden", h:`
+   <p>\\(\\lim_{x\\to2}\\dfrac{x-2}{x^2-4}\\)</p>
+   ${tbl(["x","1,9","1,99","1,999","→ 2 ←","2,001","2,01"],[["f(x)","0,2564","0,2506","0,25006","<b>0,25</b>","0,24994","0,2494"]])}
+   ${steps([["L4","\\(x^2-4=(x-2)(x+2)\\)"],["Simplificar","\\(\\lim_{x\\to2}\\dfrac{1}{x+2}\\)"],["L2","\\(\\dfrac14=0{,}25\\) ✓ coincide con la tabla"]])}`},
+  {k:"Laterales", t:"Izquierda, derecha y la regla de oro", h:`
+   ${tbl(["Notación","Se lee","Valores de x"],[["\\(x\\to a^+\\)","por la derecha","mayores que a"],["\\(x\\to a^-\\)","por la izquierda","menores que a"]])}
+   ${box("acc","L6 · Regla de oro","<p>\\(\\lim_{x\\to a}f(x)\\) <b>existe si y solo si</b> los dos laterales existen y son iguales.</p>")}
+   ${box("info","¿Qué tramo uso?","<p>La condición del tramo es tu mapa: \\(x\\gt a\\) o \\(x\\ge a\\) → lado derecho; \\(x\\lt a\\) o \\(x\\le a\\) → izquierdo.</p>")}`},
+  {k:"Laterales", t:"Ej. 6: \\(3x+1\\) si \\(x\\gt2\\) · \\(-2x+4\\) si \\(x\\le2\\)", h:`
+   ${steps([["Por la derecha (tramo \\(3x+1\\))","\\(\\lim_{x\\to2^+}(3x+1)=7\\)"],["Por la izquierda (tramo \\(-2x+4\\))","\\(\\lim_{x\\to2^-}(-2x+4)=0\\)"],["L6: comparar","\\(7\\ne0\\) → <b>el límite no existe</b> (salto)"]])}
+   ${graph({x:[-1,5],y:[-2,16],sx:1,sy:2,h:240,fns:[{f:x=>3*x+1,d:[2.001,5],c:"g",l:"3x + 1"},{f:x=>-2*x+4,d:[-1,2],c:"b",l:"−2x + 4"}],pts:[[2,7,1,"7"],[2,0,0,"0","l","b"]],alt:"Salto en x = 2 entre 0 y 7"})}
+   ${box("bad","Error del tablero","<p>La segunda línea quedó con \\(x\\to2^+\\). Es \\(x\\to2^-\\): ese tramo es para \\(x\\le2\\).</p>")}`},
+
+  ],
+  traps:["Límite ≠ evaluar: es una aproximación.", "Nunca «= 0/0»: escribe F. I. y reescribe.", "Revisa el dominio antes de sustituir.", "Escribe «lím» en cada paso hasta sustituir.", "Derecha = x <b>mayores</b>; el ⁺ no es sumar.", "Que f(a) exista no prueba que el límite exista (ni al revés)."],
+  self:[["\\(\\lim_{x\\to3}(x^2-2x+1)\\)", "4 (sustitución)."], ["¿Cuándo existe el límite?", "Cuando los laterales existen y son iguales."], ["Laterales 5 y 5", "El límite vale 5."], ["Herramienta para 0/0", "Factorizar o racionalizar."], ["\\(\\lim_{x\\to2}\\tfrac{x-2}{x^2-4}\\)", "\\(\\tfrac14\\)."]],
+  quiz:[
+   {q:"\\(\\lim_{x\\to3}\\dfrac{x^2-9}{x-3}\\)", a:"6", w:["0","No existe","\\(\\tfrac00\\)"], ex:"F. I.; se factoriza \\((x-3)(x+3)\\), se simplifica y queda \\(3+3\\).", hint:"Diferencia de cuadrados."},
+   {q:"¿Qué significa \\(x\\to4^-\\)?", a:"x se acerca a 4 con valores menores", w:["x se acerca a −4","x se acerca a 4 con valores mayores","Restar 4"], ex:"El − es un índice: por la izquierda (3,9; 3,99…).", hint:"No es una resta."},
+   {q:"Si los laterales dan 2 y 3, el límite…", a:"No existe", w:["Vale 2,5","Vale 2","Vale 3"], ex:"L6: deben existir y ser iguales.", hint:"Regla de oro."},
+   {q:"¿Cuál es el primer paso para calcular un límite?", a:"Revisar si a está en el dominio y sustituir", w:["Hacer una tabla siempre","Factorizar siempre","Racionalizar"], ex:"Si es polinómica o racional y a ∈ Dom, se sustituye (L2).", hint:"No siempre se prende la estufa."},
+   {q:"Una función no está definida en a. Su límite en a…", a:"Puede existir", w:["Nunca existe","Siempre vale 0","Es infinito"], ex:"El puente caído: el límite es una aproximación, no una evaluación.", hint:"Piensa en el hueco del Ej. 3."},
+  ]},
+
+{ id:"m8", s:"Continuidad", n:"08", name:"Continuidad y tipos de discontinuidad", week:"Semana 3",
+  desc:"Las tres condiciones de continuidad, discontinuidad removible y esencial (salto finito e infinito) y la parte entera.",
+  slides:[
+  {t:"Continuidad", cover:true, h:`<p class="lead">Una función es continua si puedes trazarla <b>sin levantar el lápiz</b>. Formalmente: tres condiciones que se revisan en orden.</p><div class="chips"><span class="chip">C1 · 3 condiciones</span><span class="chip">removible</span><span class="chip">salto finito</span><span class="chip">salto infinito</span><span class="chip">Larson 1.4</span></div>`},
+  {k:"Definición", t:"Las 3 condiciones", h:`
+   ${steps([["1. f(a) está definida","\\(a\\in\\text{Dom}f\\)"],["2. El límite existe","\\(\\lim_{x\\to a}f(x)\\) existe (laterales iguales)"],["3. Coinciden","\\(\\lim_{x\\to a}f(x)=f(a)\\)"]])}
+   ${box("bad","Por qué existe la condición 3","<p>El límite es una aproximación: puede dar distinto de \\(f(a)\\). Si no coinciden, hay un hueco con el punto puesto en otro lado.</p>")}
+   <h3>\\(h(x)=x^2-3\\) en \\(x=3\\)</h3>
+   ${tbl(["Condición","Verificación"],[["1","\\(h(3)=9-3=6\\) ✔"],["2","Polinomio → \\(\\lim_{x\\to3}h=6\\) ✔"],["3","\\(6=6\\) ✔ → <b>continua</b>"]])}`},
+  {k:"Tipos", t:"Removible vs esencial", h:`
+   ${layers([["Removible (evitable)","El límite existe, pero f(a) no existe o es distinto. Se arregla redefiniendo f(a) = límite.","g"],["Esencial · salto finito","Los laterales dan números distintos (Ej. 6: 7 y 0).","y"],["Esencial · salto infinito","La función se dispara a ±∞ (1/x en 0).","r"]])}
+   ${graph({x:[-4,4],y:[-5,5],sx:1,sy:1,h:220,vl:[0],fns:[{f:x=>1/x,c:"r",l:"1/x · salto infinito"}],alt:"Salto infinito de 1/x en 0"})}
+   ${box("info","Parte entera \\(\\lfloor x\\rfloor\\)","<p>El mayor entero ≤ x (la <code>floor</code> de programación). Es una escalera con un salto finito en cada entero.</p>")}`},
+  {k:"Clase", t:"Los ejercicios de clase, clasificados", h:`
+   ${tbl(["Ejercicio","Condiciones","Veredicto"],[["Ej. 5 (x → 1)","laterales 1 = 1 y f(1) = 1","<b>continua</b>"],["Ej. 6 (x → 2)","f(2) = 0, pero laterales 7 ≠ 0","discontinua · salto finito (esencial)"],["Ej. 3 (x → 2)","límite 16, f(2) no existe","discontinua · <b>removible</b>"]])}
+   ${box("acc","En el examen","<p>Revisa las tres condiciones <b>en orden</b> y nombra la que falla. Un salto nunca es removible: ahí el límite no existe.</p>")}`},
+
+  ],
+  traps:["Revisa las <b>tres</b> condiciones, en orden.", "Un salto <b>no</b> es removible: ahí el límite no existe.", "Que f(a) exista no la hace continua.", "\\(\\sqrt x\\) en 0: el profe dice que no es continua; Larson dice continua por la derecha."],
+  self:[["Las 3 condiciones", "f(a) definida · el límite existe · límite = f(a)."], ["¿Cuál se arregla redefiniendo f(a)?", "La removible."], ["Tipos de discontinuidad esencial", "Salto finito y salto infinito."], ["Ej. 3 de clase", "Removible: límite 16, f(2) no existe."]],
+  quiz:[
+   {q:"Si \\(\\lim_{x\\to a}f=4\\) y \\(f(a)=7\\), ¿es continua?", a:"No: falla la condición 3 (removible)", w:["Sí","No: falla la condición 1","No: salto infinito"], ex:"El límite existe pero no coincide con f(a).", hint:"Compara límite y valor."},
+   {q:"¿Qué discontinuidad tiene \\(1/x\\) en 0?", a:"Esencial, salto infinito", w:["Removible","Salto finito","Ninguna"], ex:"La función se dispara a ±∞.", hint:"¿A dónde va cerca de 0?"},
+   {q:"¿Por qué la discontinuidad del Ej. 6 no es removible?", a:"Porque el límite no existe", w:["Porque f(2) no existe","Porque es un polinomio","Porque el límite es 0"], ex:"Laterales 7 ≠ 0.", hint:"Removible exige que el límite exista."},
+   {q:"\\(\\lfloor x\\rfloor\\) es discontinua en…", a:"Todos los enteros", w:["Solo en 0","Ningún punto","Los no enteros"], ex:"Salta 1 en cada entero.", hint:"Es una escalera."},
+   {q:"¿Cuál NO es una condición de continuidad en a?", a:"f′(a) existe", w:["f(a) está definida","El límite existe","El límite es igual a f(a)"], ex:"La derivabilidad es más fuerte: no hace falta para ser continua.", hint:"Son tres condiciones sobre f y su límite."},
+  ]},
+
+{ id:"m9", s:"Derivada", n:"09", name:"Derivada: concepto, reglas y regla de la cadena", week:"Semana 4",
+  desc:"Pendiente de la tangente y razón de cambio, definición por límite, reglas D1–D9, cadena, exponenciales, logaritmos, valor absoluto y derivabilidad.",
+  slides:[
+  {t:"La derivada", cover:true, h:`<p class="lead">La derivada \\(f'(a)\\) es la <b>pendiente de la tangente</b> y la <b>razón de cambio</b>: lo que marca el velocímetro. La regla de la cadena es «el pan de cada día».</p><div class="chips"><span class="chip">secante → tangente</span><span class="chip">D1–D5</span><span class="chip">D6 cadena</span><span class="chip">D7 trig</span><span class="chip">D8 exp · ln</span><span class="chip">Larson cap. 2</span></div>`},
+  {k:"Concepto", t:"De la secante a la tangente", h:`
+   ${M("f'(a)=\\lim_{x\\to a}\\frac{f(x)-f(a)}{x-a}=\\lim_{h\\to0}\\frac{f(a+h)-f(a)}{h}")}
+   ${graph({x:[-0.5,3.5],y:[-1,10],sx:1,sy:2,h:240,fns:[{f:x=>x*x,c:"g",l:"f(x) = x²"},{f:x=>4*(x-1)+1,c:"b",l:"secante por (1, 1) y (3, 9)"},{f:x=>2*(x-1)+1,c:"y",l:"tangente en (1, 1): m = 2"}],pts:[[1,1,0,"(1, 1)","l"],[3,9,0,"(3, 9)","l","b"]],alt:"Secante y tangente a x cuadrado"})}
+   ${box("info","Notaciones","<p>Lagrange \\(f'(x)\\), \\(y'\\) · Leibniz \\(\\dfrac{dy}{dx}\\) · operador \\(D_xf\\).</p>")}`},
+  {k:"Ejemplo", t:"Velocidad del auto: \\(x(t)=t^2\\)", h:`
+   ${steps([["¿Cuándo llega a 25 km?","\\(t^2=25 \\Rightarrow t=5\\) (el tiempo no es negativo)"],["Definición por límite","\\(v(5)=\\lim_{t\\to5}\\dfrac{t^2-25}{t-5}\\) → F. I."],["L4 y simplificar","\\(\\lim_{t\\to5}(t+5)=10\\)"],["Con reglas (más rápido)","\\(x'(t)=2t \\Rightarrow x'(5)=10\\)"]])}
+   ${box("ok","Respuesta","<p>A los 25 km el auto va a <b>10 km/h</b>.</p>")}`},
+  {k:"Reglas", t:"Las reglas D1–D9", h:`
+   ${tbl(["#","Regla"],[["D1","\\((c)'=0\\)"],["D2","\\((x^n)'=n\\,x^{n-1}\\)"],["D3","\\((cf)'=cf'\\) · \\((f\\pm g)'=f'\\pm g'\\)"],["D4","\\((fg)'=f'g+fg'\\)"],["D5","\\(\\left(\\dfrac fg\\right)'=\\dfrac{f'g-fg'}{g^2}\\)"],["D6","\\([g(f(x))]'=g'(f(x))\\cdot f'(x)\\)"],["D7","\\((\\operatorname{sen}x)'=\\cos x\\) · \\((\\cos x)'=-\\operatorname{sen}x\\)"],["D8","\\((a^x)'=a^x\\ln a\\) · \\((e^x)'=e^x\\) · \\((\\ln x)'=\\tfrac1x\\) · \\((\\log_ax)'=\\tfrac1{x\\ln a}\\)"],["D9","\\(\\sqrt[n]{x^m}=x^{m/n}\\) · \\(x^{-a}=\\tfrac1{x^a}\\)"]])}
+   <h3>\\((\\sqrt x+2)'\\)</h3>
+   ${steps([["D9: raíz como potencia","\\(\\left(x^{1/2}\\right)'+(2)'\\)"],["D2 y D1","\\(\\tfrac12x^{-1/2}+0\\)"],["D9: exponente negativo abajo","\\(\\dfrac{1}{2\\sqrt x}\\)"]])}`},
+  {k:"Producto · cociente", t:"\\((2x^3-1)(x^4+x^2)\\) y un cociente", h:`
+   ${steps([["D4 con \\(u'=6x^2\\), \\(v'=4x^3+2x\\)","\\(6x^2(x^4+x^2)+(2x^3-1)(4x^3+2x)\\)"],["Distribuir","\\(6x^6+6x^4+8x^6+4x^4-4x^3-2x\\)"],["Agrupar semejantes","\\(14x^6+10x^4-4x^3-2x\\)"]])}
+   <h3>\\(\\dfrac{x^2+12x}{2x^3-3x}\\)</h3>
+   ${steps([["D5: \\(\\dfrac{u'v-uv'}{v^2}\\)","\\(\\dfrac{(2x+12)(2x^3-3x)-(x^2+12x)(6x^2-3)}{(2x^3-3x)^2}\\)"],["Distribuir y agrupar (−36x y +36x se cancelan)","\\(\\dfrac{-2x^4-48x^3-3x^2}{(2x^3-3x)^2}\\)"]])}
+   ${box("bad","Cociente al revés","<p>Es \\(f'g-fg'\\): primero la derivada de <b>arriba</b>.</p>")}`},
+  {k:"Cadena", t:"Regla de la cadena: pelar la cebolla", h:`
+   ${M("\\frac{d}{dx}f(g(x))=f'(g(x))\\cdot g'(x)")}
+   ${flow([["Nombrar","f afuera · g adentro","1","b"],["Derivar f","dejando g(x) igual","2","y"],["Multiplicar","por g′(x)","3","g"]])}
+   <h3>\\(y=(12x+6)^{24}\\)</h3>
+   ${steps([["D6 con \\(f=u^{24}\\), \\(g=12x+6\\)","\\(24(12x+6)^{23}\\cdot(12x+6)'\\)"],["Derivar adentro","\\(24(12x+6)^{23}\\cdot12=288(12x+6)^{23}\\)"]])}
+   <h3>\\(y=\\cos(x^3)\\)</h3>
+   ${steps([["D6 + D7","\\(-\\operatorname{sen}(x^3)\\cdot(x^3)'\\)"],["D2","\\(-3x^2\\operatorname{sen}(x^3)\\)"]])}`},
+  {k:"Exp · Log", t:"Exponenciales y logaritmos con cadena", h:`
+   ${box("bad","Exponencial vs potencia","<p>\\(a^x\\): la x está <b>arriba</b> → \\(a^x\\ln a\\). \\(x^n\\): la x está <b>abajo</b> → \\(nx^{n-1}\\).</p>")}
+   ${tbl(["Función","Derivada","Regla"],[["\\(2^{\\operatorname{sen}x}\\)","\\(2^{\\operatorname{sen}x}\\ln2\\cdot\\cos x\\)","D8 + D6"],["\\(e^{-x}\\)","\\(-e^{-x}\\)","D8 + D6"],["\\(e^{x^3}\\)","\\(3x^2e^{x^3}\\)","D8 + D6"],["\\(e^{\\cos2x}\\)","\\(-2\\operatorname{sen}(2x)\\,e^{\\cos2x}\\)","cadena dentro de cadena"],["\\(\\ln(x^2+1)\\)","\\(\\dfrac{2x}{x^2+1}\\)","\\((\\ln u)'=u'/u\\)"],["\\(3\\log_7(6x^3)\\)","\\(\\dfrac{9}{x\\ln7}\\)","\\((\\log_au)'=\\tfrac{u'}{u\\ln a}\\)"]])}
+   ${box("an","Atajo con propiedades","<p>\\(\\ln\\dfrac{5x+2}{7x^4+x^3}=\\ln(5x+2)-\\ln x^3-\\ln(7x+1)\\) → \\(\\dfrac5{5x+2}-\\dfrac3x-\\dfrac7{7x+1}\\). Menos cuentas, mismo resultado.</p>")}`},
+  {k:"Valor absoluto", t:"\\(f(x)=|2x^3-x|\\): primero la región", h:`
+   ${steps([["Factor común","\\(2x^3-x=x(2x^2-1)\\): raíces \\(0,\\ \\pm\\tfrac1{\\sqrt2}\\)"],["Tabla de signos","− · + · − · + en los 4 tramos"],["V1 por tramos y D2","\\(6x^2-1\\) donde es +; \\(-6x^2+1\\) donde es −"]])}
+   ${graph({x:[-1.3,1.3],y:[-0.2,1.6],sx:0.5,sy:0.5,h:220,fns:[{f:x=>Math.abs(2*x*x*x-x),c:"g",l:"|2x³ − x|"},{f:x=>2*x*x*x-x,c:"w",l:"2x³ − x"}],pts:[[0,0,0,"esquina"],[0.7071,0,0,""],[-0.7071,0,0,""]],alt:"Valor absoluto con esquinas en 0 y ±1/√2"})}
+   ${box("bad","Error del tablero","<p>Con \\(x=-1\\): \\(2(-1)^3+1=-1\\lt0\\) → ahí es negativo. El signo también cambia en 0.</p>")}
+   ${box("info","\\((\\ln|x-1|)'\\)","<p>Los dos tramos dan \\(\\dfrac1{x-1}\\) para todo \\(x\\ne1\\).</p>")}`},
+  {k:"Derivabilidad", t:"Derivable ⇒ continua (al revés no)", h:`
+   ${box("acc","Contraejemplo de examen","<p>\\(|x|\\) es continua en 0 pero tiene un pico: pendiente −1 a la izquierda y 1 a la derecha → no es derivable.</p>")}
+   ${tbl(["Situación","Ejemplo","Por qué"],[["Salto","a trozos con laterales distintos","no es continua"],["Esquina o pico","\\(|x|\\) en 0","pendientes laterales distintas"],["Cúspide","\\(x^{2/3}\\) en 0","pendientes a +∞ y −∞"],["Tangente vertical","\\(\\sqrt[3]x\\) en 0","pendiente infinita"]])}
+   ${graph({x:[-2,2],y:[-1.5,2],sx:1,sy:1,h:200,fns:[{f:x=>Math.abs(x),c:"g",l:"|x| · pico"},{f:x=>Math.cbrt(x*x),c:"p",l:"x^(2/3) · cúspide"},{f:x=>Math.cbrt(x),c:"b",l:"∛x · tangente vertical"}],alt:"Tres funciones no derivables en 0"})}`},
+
+  ],
+  traps:["Cadena: no olvides multiplicar por \\(u'\\).", "Cociente: \\(f'g-fg'\\), en ese orden.", "\\((\\cos x)'=-\\operatorname{sen}x\\).", "\\(\\sqrt x\\) → \\(\\tfrac12x^{-1/2}\\) (exponente negativo).", "\\(a^x\\) (x arriba) ≠ \\(x^n\\) (x abajo).", "Continua no implica derivable: \\(|x|\\).", "Valor absoluto: primero la región, después derivar."],
+  self:[["Definición de derivada", "\\(\\lim_{h\\to0}\\tfrac{f(a+h)-f(a)}h\\)."], ["\\((e^{x^3})'\\)", "\\(3x^2e^{x^3}\\)."], ["\\((\\ln(x^2+1))'\\)", "\\(\\tfrac{2x}{x^2+1}\\)."], ["\\((\\cos x^2)'\\)", "\\(-2x\\operatorname{sen}(x^2)\\)."], ["Cuatro casos sin derivada", "Salto, esquina, cúspide, tangente vertical."], ["Si f no es continua en a, ¿puede ser derivable?", "No: derivable ⇒ continua."]],
+  quiz:[
+   {q:"Deriva \\((5-2x)^3\\)", a:"\\(-6(5-2x)^2\\)", w:["\\(3(5-2x)^2\\)","\\(6(5-2x)^2\\)","\\(-2(5-2x)^3\\)"], ex:"Cadena: \\(3(5-2x)^2\\cdot(-2)\\).", hint:"No olvides multiplicar por la derivada de adentro."},
+   {q:"Deriva \\(\\sqrt[3]{x^2}\\)", a:"\\(\\dfrac{2}{3\\sqrt[3]x}\\)", w:["\\(\\tfrac32x^{1/3}\\)","\\(\\dfrac{2}{3}x^{2/3}\\)","\\(\\dfrac{3}{2\\sqrt x}\\)"], ex:"\\(x^{2/3}\\) → \\(\\tfrac23x^{-1/3}\\).", hint:"Pasa la raíz a potencia (D9)."},
+   {q:"\\((\\cos x)'\\) es…", a:"\\(-\\operatorname{sen}x\\)", w:["\\(\\operatorname{sen}x\\)","\\(-\\cos x\\)","\\(\\cos x\\)"], ex:"D7: la del coseno lleva menos.", hint:"Una de las dos lleva menos."},
+   {q:"\\((7^x)'\\) es…", a:"\\(7^x\\ln7\\)", w:["\\(x\\,7^{x-1}\\)","\\(7^x\\)","\\(\\dfrac{7^x}{\\ln7}\\)"], ex:"Exponencial (x arriba): \\(a^x\\ln a\\).", hint:"¿Dónde está la x?"},
+   {q:"¿\\(|x-2|\\) es derivable en 2?", a:"No: tiene un pico", w:["Sí, vale 0","Sí, vale 1","No: no es continua"], ex:"Es continua pero las pendientes laterales son −1 y 1.", hint:"Piensa en |x| en 0, corrida."},
+  ]},
+
+{ id:"m10", s:"Implícita", n:"10", name:"Derivación implícita, recta tangente y movimiento", week:"Semana 4",
+  desc:"Derivar cuando y no está despejada, la recta tangente en un punto de una curva y el sentido de una partícula.",
+  slides:[
+  {t:"Implícita, tangente y movimiento", cover:true, h:`<p class="lead">Cuando la expresión no es una función (una circunferencia) o no se puede despejar \\(y\\), se deriva <b>implícitamente</b>: \\(y\\) es un desconocido que depende de \\(x\\).</p><div class="chips"><span class="chip">I1–I4</span><span class="chip">dy/dx</span><span class="chip">T1 · T2 tangente</span><span class="chip">T3 · T4 movimiento</span><span class="chip">Larson 2.2 · 2.5</span></div>`},
+  {k:"Algoritmo", t:"El algoritmo (siempre igual)", h:`
+   ${tbl(["#","Regla"],[["I1","\\(\\tfrac{d}{dx}(x)=1\\) · \\(\\tfrac{d}{dx}(c)=0\\)"],["I2","\\(\\tfrac{d}{dx}(y^n)=n\\,y^{n-1}\\tfrac{dy}{dx}\\)"],["I3","\\(\\tfrac{d}{dx}(xy)=y+x\\tfrac{dy}{dx}\\)"],["I4","\\(\\tfrac{d}{dx}(\\cos y)=-\\operatorname{sen}y\\,\\tfrac{dy}{dx}\\)"]])}
+   ${flow([["d/dx","a los dos lados","1","b"],["Derivar","y con cadena · xy con producto","2","y"],["Agrupar","los dy/dx a un lado","3","p"],["Despejar","factor común dy/dx","4","g"]])}
+   ${box("an","La marca de y","<p>Cada vez que derivas algo con \\(y\\), dejas la marca \\(\\tfrac{dy}{dx}\\): «aquí derivé a y».</p>")}`},
+  {k:"Resuelto", t:"\\(x^2+y^2=2\\) y \\(3x^4y^2-7xy^3=4-8y\\)", h:`
+   ${steps([["d/dx a los dos lados (I1, I2)","\\(2x+2y\\,y'=0\\)"],["Despejar","\\(y'=-\\dfrac xy\\)"]])}
+   <h3>\\(3x^4y^2-7xy^3=4-8y\\)</h3>
+   ${steps([["I3 en \\(3x^4y^2\\)","\\(12x^3y^2+6x^4y\\,y'\\)"],["I3 en \\(7xy^3\\)","\\(7y^3+21xy^2\\,y'\\)"],["Lado derecho","\\(-8y'\\)"],["Agrupar los \\(y'\\)","\\(6x^4y\\,y'-21xy^2\\,y'+8y'=7y^3-12x^3y^2\\)"],["Factor común y despejar","\\(y'=\\dfrac{7y^3-12x^3y^2}{6x^4y-21xy^2+8}\\)"]])}`},
+  {k:"Resuelto", t:"\\(x\\cos y+y\\cos x=1\\)", h:`
+   ${steps([["I3 + I4 en \\(x\\cos y\\)","\\(\\cos y-x\\operatorname{sen}y\\,y'\\)"],["I3 + D7 en \\(y\\cos x\\)","\\(y'\\cos x-y\\operatorname{sen}x\\)"],["Agrupar y factor común","\\(y'(\\cos x-x\\operatorname{sen}y)=y\\operatorname{sen}x-\\cos y\\)"],["Despejar","\\(y'=\\dfrac{y\\operatorname{sen}x-\\cos y}{\\cos x-x\\operatorname{sen}y}\\)"]])}
+   ${box("bad","Error del tablero","<p>Al sacar factor común quedó \\(-\\cos y\\) donde iba \\(\\cos x\\). Copia bien cada variable.</p>")}`},
+  {k:"Tangente", t:"Recta tangente a \\(x^3+y^3=9\\) en \\((1,2)\\)", h:`
+   ${steps([["Comprobar el punto","\\(1+8=9\\) ✓"],["Implícita","\\(3x^2+3y^2y'=0 \\Rightarrow y'=-\\dfrac{x^2}{y^2}\\)"],["T1: evaluar en el punto","\\(m=-\\dfrac{1}{4}\\)"],["T2: punto–pendiente","\\(y-2=-\\tfrac14(x-1) \\Rightarrow y=-\\dfrac x4+\\dfrac94\\)"]])}
+   ${graph({x:[-3,4],y:[-3,4],sx:1,sy:1,h:260,fns:[{f:x=>Math.cbrt(9-x*x*x),c:"g",l:"x³ + y³ = 9"},{f:x=>-x/4+9/4,c:"y",l:"y = −x/4 + 9/4"}],pts:[[1,2,0,"(1, 2)"]],alt:"Curva x al cubo más y al cubo igual a 9 con su tangente en (1, 2)"})}
+   ${box("info","¿Si la recta vuelve a cortar la curva, igual es tangente?","<p>Sí. Ser tangente es <b>local</b>: misma pendiente en ese punto.</p>")}`},
+  {k:"Movimiento", t:"Partícula: \\(x(t)=2t^3-4t^2+2t-1\\)", h:`
+   ${steps([["T3: velocidad","\\(v(t)=6t^2-8t+2\\)"],["Igualar a 0 (fórmula general)","\\(t=\\dfrac{8\\pm\\sqrt{64-48}}{12}=\\dfrac{8\\pm4}{12}\\)"],["Raíces","\\(t=1\\) y \\(t=\\tfrac13\\)"],["Signo de v (parábola hacia arriba)","+ afuera, − entre las raíces"]])}
+   ${sgn(["Intervalo","\\(t\\lt\\tfrac13\\)","\\(\\tfrac13\\lt t\\lt1\\)","\\(t\\gt1\\)"],[["Signo de v","+","−","+"],["Sentido","➡️ derecha","⬅️ izquierda","➡️ derecha"]])}
+   ${graph({x:[-0.2,1.6],y:[-1,3],sx:0.5,sy:1,h:200,band:[[0.3333,1,"r"]],fns:[{f:t=>6*t*t-8*t+2,c:"b",l:"v(t) = 6t² − 8t + 2"}],pts:[[0.3333,0,0,"⅓","l"],[1,0,0,"1"]],alt:"Velocidad negativa entre un tercio y 1"})}
+   ${box("ok","T4","<p>Cambia de sentido en \\(t=\\tfrac13\\) y \\(t=1\\): v = 0 <b>y</b> cambia de signo. Ojo con \\(-b\\): si \\(b=-8\\), \\(-b=+8\\).</p>")}`},
+
+  ],
+  traps:["\\(y^2\\) → \\(2y\\,y'\\), no \\(2y\\).", "\\(xy\\) es producto: \\(y+xy'\\).", "Evalúa la derivada <b>en el punto</b> antes de usarla como pendiente.", "Normal: pendiente \\(-\\tfrac1m\\).", "Cambia de sentido donde \\(v=0\\) <b>y</b> cambia de signo.", "Agrupa los \\(y'\\) antes de despejar."],
+  self:[["Los 4 pasos de la implícita", "d/dx a ambos lados · derivar · agrupar y′ · despejar."], ["Recta punto–pendiente", "\\(y-y_1=m(x-x_1)\\)."], ["Tangente a \\(x^3+y^3=9\\) en (1, 2)", "\\(y=-\\tfrac x4+\\tfrac94\\)."], ["v > 0 significa…", "Se mueve a la derecha."], ["\\(\\tfrac{dx}{dx}=1\\) ¿por qué?", "La derivada de x respecto a x es 1 (no es que se cancele)."]],
+  quiz:[
+   {q:"\\(\\tfrac{dy}{dx}\\) de \\(x^2+y^2=25\\)", a:"\\(-\\tfrac xy\\)", w:["\\(-\\tfrac yx\\)","\\(2x+2y\\)","\\(\\tfrac xy\\)"], ex:"\\(2x+2yy'=0\\).", hint:"Deriva y con cadena."},
+   {q:"Pendiente de la tangente a \\(x^2+y^2=25\\) en \\((3,4)\\)", a:"\\(-\\tfrac34\\)", w:["\\(\\tfrac34\\)","\\(-\\tfrac43\\)","\\(\\tfrac43\\)"], ex:"\\(-\\tfrac xy\\) evaluada en (3, 4).", hint:"Evalúa la derivada en el punto."},
+   {q:"\\(\\tfrac{d}{dx}(y^3)\\)", a:"\\(3y^2\\tfrac{dy}{dx}\\)", w:["\\(3y^2\\)","\\(3x^2\\)","\\(y^3\\tfrac{dy}{dx}\\)"], ex:"I2: y depende de x.", hint:"La marca dy/dx."},
+   {q:"Si \\(v(t)=t^2-4\\), ¿cuándo cambia de sentido (\\(t\\ge0\\))?", a:"En \\(t=2\\)", w:["En \\(t=4\\)","En \\(t=0\\)","Nunca"], ex:"v = 0 en t = 2 y pasa de − a +.", hint:"v = 0 y cambio de signo."},
+   {q:"\\(\\tfrac{d}{dx}(xy)\\) es…", a:"\\(y+x\\tfrac{dy}{dx}\\)", w:["\\(\\tfrac{dy}{dx}\\)","\\(xy'\\)","\\(1\\cdot1\\)"], ex:"I3: regla del producto.", hint:"Es un producto."},
+  ]},
+];
+
+const GLOS = [
+ ["Asíntota","Recta a la que la gráfica se acerca sin tocarla.","m5"],
+ ["Cadena (regla)","\\([f(g(x))]'=f'(g(x))\\cdot g'(x)\\): se deriva afuera y se multiplica por la derivada de adentro.","m9"],
+ ["Continuidad","f(a) definida, el límite existe y son iguales.","m8"],
+ ["Contradicción","Al resolver un caso queda algo falso (12 = 80): ese tramo no aporta nada.","m3"],
+ ["Derivada","Pendiente de la tangente y razón de cambio instantánea.","m9"],
+ ["Derivación implícita","Derivar sin despejar y, multiplicando por dy/dx cada vez que se deriva y.","m10"],
+ ["Discontinuidad removible","El límite existe pero f(a) no existe o es distinto.","m8"],
+ ["Discontinuidad esencial","El límite no existe: salto finito o infinito.","m8"],
+ ["Discriminante","\\(\\Delta=b^2-4ac\\): dice cuántas raíces reales tiene la cuadrática.","m1"],
+ ["Dominio","Valores de x permitidos: denominador ≠ 0, raíz par ≥ 0.","m5"],
+ ["Exponencial","\\(a^x\\): crece si a > 1, decrece si 0 < a < 1, pasa por (0, 1).","m6"],
+ ["Forma indeterminada","0/0: no es un número; hay que reescribir.","m7"],
+ ["Fórmula general","\\(x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}\\)","m1"],
+ ["Función","Regla que asigna a cada x un único y.","m5"],
+ ["Grado","Mayor exponente de la variable; máximo número de raíces.","m1"],
+ ["Identidad","Al resolver un caso queda algo siempre cierto (3 = 3): todo el tramo es solución.","m3"],
+ ["Interés continuo","\\(A=Pe^{rt}\\), con r en decimal.","m6"],
+ ["Intersección","Lo que tienen en común dos conjuntos; se usa en sistemas.","m2"],
+ ["Intervalo","Conjunto de reales entre dos números; [ ] incluye, ( ) no.","m2"],
+ ["Límite","A qué valor tiende f(x) cuando x se acerca a a.","m7"],
+ ["Límite lateral","Por la derecha (x → a⁺) o por la izquierda (x → a⁻).","m7"],
+ ["Logaritmo","\\(\\log_ay=x\\iff a^x=y\\).","m6"],
+ ["Parte entera","\\(\\lfloor x\\rfloor\\): el mayor entero ≤ x; salta en cada entero.","m8"],
+ ["Período","Cada cuánto se repite una función: sen y cos 2π, tan π.","m6"],
+ ["Puntos de cambio","Donde lo de adentro de un valor absoluto vale 0.","m3"],
+ ["Raíz","Valor que cumple la ecuación (cero de la función).","m1"],
+ ["Rango","Valores de y que salen de la función.","m5"],
+ ["Recta tangente","\\(y-y_1=m(x-x_1)\\) con m = derivada en el punto.","m10"],
+ ["Ruffini","División sintética: multiplicar por r y sumar; residuo 0 → raíz.","m4"],
+ ["Sustitución directa","Si f es polinómica o racional y a ∈ Dom, el límite es f(a).","m7"],
+ ["Tabla de signos","Ceros → tramos → valor de prueba → signo de cada factor.","m2"],
+ ["Valor absoluto","\\(|A|=A\\) si A ≥ 0; \\(-A\\) si A < 0.","m3"],
+ ["Velocidad","\\(v(t)=x'(t)\\): + derecha, − izquierda.","m10"],
+ ["Vértice","\\(\\left(-\\frac b{2a},-\\frac\\Delta{4a}\\right)\\): máximo o mínimo de la parábola.","m1"],
+];
+
+
+/* ===================== estado y render ===================== */
+const PASS = .8;
+const $ = id => document.getElementById(id);
+const quizState = id => store.get("quiz:"+id,null);
+function slidesOf(m){
+  const out = m.slides.map(s=>({t:s.t, html: s.cover
+    ? `<div class="cover"><span class="big" aria-hidden="true">${m.n}</span><div class="kick">Módulo ${m.n} <span>·</span> ${m.week}</div><h2>${s.t}</h2>${s.h}</div>`
+    : `<div class="kick">${s.k}</div><h2>${s.t}</h2>${s.h}`}));
+  if(m.traps) out.push({t:"Trampas para el examen", html:`<div class="kick">Antes del quiz</div><h2>Trampas para el examen</h2><p class="lead">Lo que más se confunde en este tema.</p><div class="traps">${m.traps.map(t=>'<div><span>'+t+'</span></div>').join("")}</div>`});
+  if(m.self) out.push({t:"Autoevaluación", html:`<div class="kick">Recuerdo activo</div><h2>Autoevaluación</h2><p class="lead">Responde en voz alta antes de voltear cada tarjeta.</p><div class="flips">${m.self.map((q,i)=>`<button class="flip" aria-pressed="false"><div class="in"><div class="fa"><small>PREGUNTA ${i+1}</small><span>${q[0]}</span><em>toca para ver la respuesta</em></div><div class="fb2"><small>RESPUESTA</small><div>${q[1]}</div></div></div></button>`).join("")}</div>`});
+  out.push({t:"Quiz", html:`<div class="kick">Quiz <span>·</span> módulo ${m.n}</div><h2>Comprueba lo que sabes</h2><p class="lead">Si fallas, recibes una pista y puedes volver a intentarlo. Solo cuenta el primer intento de cada pregunta. Se aprueba con 80 %.</p><div id="quiz"></div><div class="score" id="score" hidden></div>`});
+  return out;
+}
+function render_nav(active){
+  $("mnav").innerHTML = MODS.map(m=>`<a href="#${m.id}" class="${active===m.id?'on':''}">${m.n} ${m.s}</a>`).join("")+`<a href="#glosario" class="${active==='glosario'?'on':''}">Glosario</a>`;
+  const on=$("mnav").querySelector(".on"); if(on) on.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function typeTerm(lines){ $("hterm").innerHTML = lines.join("\n")+' <span class="cursor" aria-hidden="true"></span>'; }
+function render_home(){
+  let passed=0, slidesTotal=0, qTotal=0;
+  $("grid").innerHTML = MODS.map((m,i)=>{
+    const sl=slidesOf(m).length; slidesTotal+=sl; qTotal+=m.quiz.length;
+    const qs=quizState(m.id); const seen=store.get("seen:"+m.id,0);
+    let st='<span class="st-none">sin empezar</span>', pct=0;
+    if(qs){ const ok=qs.score/qs.total>=PASS; if(ok) passed++; pct=Math.round(qs.score/qs.total*100); st = ok?`<span class="st-ok">aprobado ${qs.score}/${qs.total}</span>`:`<span class="st-mid">${qs.score}/${qs.total} · repasar</span>`; }
+    else if(seen){ st='<span class="st-mid">en curso</span>'; pct=Math.min(95,Math.round(seen/sl*100)); }
+    return `<a class="tcard" href="#${m.id}" style="--i:${i}"><div class="th"><span>${COURSE.cardTag(m)}</span><span class="w">${m.week}</span></div><span class="num" aria-hidden="true">${m.n}</span>
+      <div class="tb"><h3>${m.name}</h3><p>${m.desc}</p><div class="mbar"><i style="width:${pct}%"></i></div>
+      <div class="rows"><div><span>diapositivas</span><span>${sl}</span></div><div><span>preguntas</span><span>${m.quiz.length}</span></div><div><span>estado</span>${st}</div></div></div></a>`;
+  }).join("") + `<a class="tcard" href="#glosario" style="--i:${MODS.length}"><div class="th"><span>${COURSE.glosTag}</span><span class="w">referencia</span></div><span class="num" aria-hidden="true">Aa</span><div class="tb"><h3>Glosario</h3><p>Todos los términos del curso con una línea de explicación y el módulo donde se ven. Con buscador.</p><div class="mbar"><i style="width:0"></i></div><div class="rows"><div><span>términos</span><span>${GLOS.length}</span></div><div><span>búsqueda</span><span>sí</span></div></div></div></a>`;
+  $("stats").innerHTML = [[MODS.length,"módulos"],[slidesTotal,"diapositivas"],[qTotal,"preguntas"],[passed+"/"+MODS.length,"aprobados"]].map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+  typeTerm(COURSE.term(passed, MODS.length));
+}
+
+let cur=null, idx=0, total=0, seenMax=0;
+function buildQuiz(m){
+  const host=$("quiz"); if(!host) return;
+  const order = shuffle(m.quiz.map((_,i)=>i));
+  const first = {}; let answered=0, right=0;
+  host.innerHTML = order.map((qi,n)=>{
+    const q=m.quiz[qi]; const opts=shuffle([q.a,...q.w]);
+    return `<div class="q" data-q="${qi}"><div class="qn">PREGUNTA ${n+1} DE ${m.quiz.length}</div><div class="qt">${q.q}</div>
+      <div class="opts">${opts.map((o,j)=>`<button class="opt" data-ok="${o===q.a?1:0}"><span class="L">${"ABCD"[j]}</span><span>${o}</span></button>`).join("")}</div><div class="fb" hidden></div></div>`;
+  }).join("") + `<button class="btn" id="retry" style="margin-top:6px">Barajar y repetir</button>`;
+  host.querySelectorAll(".q").forEach(qel=>{
+    const qi=+qel.dataset.q, q=m.quiz[qi], fb=qel.querySelector(".fb");
+    qel.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+      const ok=b.dataset.ok==="1";
+      if(!(qi in first)){ first[qi]=ok; answered++; if(ok) right++; }
+      fb.hidden=false;
+      if(ok){ b.classList.add("right"); qel.querySelectorAll(".opt").forEach(x=>x.disabled=true); fb.className="fb ok"; fb.innerHTML="<b>Correcto.</b> "+q.ex; }
+      else { b.classList.add("wrong"); b.disabled=true; fb.className="fb hint"; fb.innerHTML="<b>Pista:</b> "+q.hint; }
+      typeset(fb);
+      if(answered===m.quiz.length){
+        const sc=$("score"); sc.hidden=false; const ok2=right/m.quiz.length>=PASS;
+        const nextM = MODS[MODS.indexOf(m)+1];
+        sc.innerHTML=`<b>${right}/${m.quiz.length}</b><span>${ok2?"Aprobado.":"Repasa las diapositivas de lo que fallaste y vuelve a intentarlo."}</span>${ok2&&nextM?`<a class="btn primary" href="#${nextM.id}">Siguiente módulo ›</a>`:""}`;
+        store.set("quiz:"+m.id,{score:right,total:m.quiz.length});
+      }
+    }));
+  });
+  $("retry").addEventListener("click",()=>{ $("score").hidden=true; buildQuiz(m); typeset(host); });
+}
+function glosHtml(){
+  return `<div class="kick">Referencia</div><h2>Glosario</h2><label for="gq" class="mono" style="font-size:12px;color:var(--muted)">Buscar término</label>
+  <input id="gq" class="gsearch" type="search" placeholder="${COURSE.glosHint}" autocomplete="off"><div class="gl" id="gl"></div>`;
+}
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function renderGlos(f){
+  f=norm(f||"");
+  const items = GLOS.filter(g=>!f || norm(g[0]+" "+g[1]).includes(f));
+  $("gl").innerHTML = items.length ? items.map(g=>{const m=MODS.find(x=>x.id===g[2]);return `<div><b>${g[0]}</b><p>${g[1]}</p><small><a href="#${m.id}">módulo ${m.n} · ${m.s}</a></small></div>`}).join("") : `<div>No hay términos con «${esc(f)}». Prueba con otra palabra.</div>`;
+  typeset($("gl"));
+}
+function typeset(el){ if(COURSE.math && window.MathJax && MathJax.typesetPromise){ MathJax.typesetPromise([el]).catch(()=>{}); } }
+
+function openModule(id){
+  const isG = id==="glosario";
+  const m = isG ? null : MODS.find(x=>x.id===id);
+  if(!isG && !m){ showHome(); return; }
+  cur = isG ? {id:"glosario"} : m;
+  $("home").hidden=true; const mod=$("mod"); mod.hidden=false; mod.classList.remove("view"); void mod.offsetWidth; mod.classList.add("view");
+  render_nav(id);
+  const slides = isG ? [{t:"Glosario",html:glosHtml()}] : slidesOf(m);
+  total = slides.length;
+  $("mtitle").textContent = isG ? "Glosario" : `${m.n} · ${m.name}`;
+  $("deck").innerHTML = slides.map((s,i)=>`<section class="slide" aria-label="Diapositiva ${i+1} de ${total}"><div class="slide-in">${s.html}</div></section>`).join("");
+  $("tocpanel").innerHTML = `<h3>${isG?"Glosario":m.name}</h3>` + slides.map((s,i)=>`<button data-i="${i}"><span>${String(i+1).padStart(2,"0")}</span>${s.t}</button>`).join("") + `<button data-close style="margin-top:10px;color:var(--muted)"><span>✕</span>Cerrar índice</button>`;
+  $("dotsnav").innerHTML = slides.map((s,i)=>`<button data-i="${i}" aria-label="Ir a ${esc(s.t)}"></button>`).join("");
+  if(isG){ renderGlos(""); $("gq").addEventListener("input",e=>renderGlos(e.target.value)); }
+  else buildQuiz(m);
+  seenMax = isG?0:store.get("seen:"+m.id,0);
+  idx=0; $("deck").style.scrollBehavior="auto"; $("deck").scrollLeft=0; $("deck").style.scrollBehavior="";
+  update(true);
+  typeset($("deck"));
+  document.title = (isG?"Glosario":m.name)+" · "+COURSE.brandText;
+}
+function showHome(){
+  cur=null; $("mod").hidden=true; const h=$("home"); h.hidden=false; h.classList.remove("view"); void h.offsetWidth; h.classList.add("view");
+  render_nav(null); render_home(); document.title=COURSE.brandText; window.scrollTo(0,0);
+}
+function go(i){ i=Math.max(0,Math.min(total-1,i)); const s=$("deck").children[i]; if(s) s.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest",inline:"start"}); if(i!==idx){idx=i;update();} }
+function update(force){
+  $("mcount").textContent = String(idx+1).padStart(2,"0")+" / "+String(total).padStart(2,"0");
+  $("mprog").style.width = ((idx+1)/total*100)+"%";
+  $("prev").disabled = idx===0;
+  $("next").textContent = idx===total-1 ? "Volver al inicio" : "Siguiente ›";
+  $("tocpanel").querySelectorAll("button[data-i]").forEach(b=>b.classList.toggle("on",+b.dataset.i===idx));
+  if(cur && cur.id!=="glosario"){ seenMax=Math.max(seenMax,idx+1); store.set("seen:"+cur.id,seenMax); }
+  $("dotsnav").querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("on",i===idx); b.classList.toggle("seen",i<seenMax&&i!==idx);});
+  [...$("deck").children].forEach((s,i)=>{ if(i===idx){ if(!s.classList.contains("active")||force){ s.classList.remove("active"); void s.offsetWidth; s.classList.add("active"); s.scrollTop=0; } } else s.classList.remove("active"); });
+}
+let st;
+$("deck").addEventListener("scroll",()=>{ clearTimeout(st); st=setTimeout(()=>{ const d=$("deck"); const i=Math.round(d.scrollLeft/d.clientWidth); if(i!==idx){idx=i;update();} },60); },{passive:true});
+$("prev").addEventListener("click",()=>go(idx-1));
+$("next").addEventListener("click",()=>{ if(idx===total-1){ location.hash="inicio"; } else go(idx+1); });
+$("dotsnav").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) go(+b.dataset.i); });
+$("tocbtn").addEventListener("click",()=>{ $("toc").hidden=false; const b=$("tocpanel").querySelector("button.on")||$("tocpanel").querySelector("button"); b&&b.focus(); });
+$("toc").addEventListener("click",e=>{ const b=e.target.closest("button"); if(e.target.id==="toc"||(b&&b.hasAttribute("data-close"))){ $("toc").hidden=true; return;} if(b&&b.dataset.i){ $("toc").hidden=true; go(+b.dataset.i);} });
+document.addEventListener("click",e=>{
+  const f=e.target.closest(".flip"); if(f){ f.classList.toggle("on"); f.setAttribute("aria-pressed",f.classList.contains("on")); return; }
+  const c=e.target.closest(".copy"); if(c){ const t=$(c.dataset.copy).innerText;
+    const done=()=>{c.textContent="copiado";c.classList.add("done");setTimeout(()=>{c.textContent="copiar";c.classList.remove("done")},1500)};
+    try{ navigator.clipboard.writeText(t).then(done).catch(()=>{const r=document.createRange();r.selectNodeContents($(c.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);}); }catch(err){} }
+});
+document.addEventListener("keydown",e=>{
+  if(!cur) return;
+  if(e.key==="Escape" && !$("toc").hidden){ $("toc").hidden=true; return; }
+  if(e.target.closest("input,textarea")) return;
+  if(e.key==="ArrowRight"){ e.preventDefault(); go(idx+1); }
+  if(e.key==="ArrowLeft"){ e.preventDefault(); go(idx-1); }
+  if(e.key==="i"||e.key==="I"){ $("tocbtn").click(); }
+});
+window.addEventListener("resize",()=>{ if(cur){ const d=$("deck"); d.style.scrollBehavior="auto"; d.scrollLeft=idx*d.clientWidth; d.style.scrollBehavior=""; } });
+function route(){ const h=location.hash.replace("#",""); if(!h||h==="inicio") showHome(); else openModule(h); }
+/* arranque */
+$("brand").innerHTML = COURSE.glyph + `<span>${COURSE.brandA} <b>Mastery</b></span>`; $("brand").setAttribute("aria-label",COURSE.brandText+", inicio");
+$("eyebrow").textContent = COURSE.eyebrow; $("h1").innerHTML = COURSE.h1; $("lead").textContent = COURSE.lead; $("htitle").textContent = COURSE.termTitle;
+window.addEventListener("hashchange",route);
+route();
+</script>
+
+</html>
